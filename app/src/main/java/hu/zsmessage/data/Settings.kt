@@ -23,6 +23,15 @@ enum class AccentColor(val light: Long, val dark: Long, val label: String) {
 /** Kép nélküli névjegyek megjelenése. */
 enum class AvatarStyle { INITIAL, ICON, CUSTOM }
 
+/** Az „Új üzenet” gomb megjelenése. */
+enum class ComposeButtonStyle(val label: String) {
+    DEFAULT("Alapértelmezett"),
+    FLOAT_ICON("Lebegő ikon"),
+    FLOAT_ICON_TEXT("Lebegő ikon és szöveg"),
+    FLOAT_ICON_COLOR("Lebegő ikon, színes"),
+    FLOAT_ICON_TEXT_COLOR("Lebegő ikon és szöveg, színes"),
+}
+
 /** Buborékok mérete / betűmérete. */
 enum class BubbleSize(val sp: Int, val label: String) { SMALL(14, "Kicsi"), MEDIUM(16, "Közepes"), LARGE(19, "Nagy") }
 
@@ -37,6 +46,7 @@ data class AppSettings(
     val bubbleSize: BubbleSize = BubbleSize.MEDIUM,
     val deliveryReports: Boolean = false,
     val highRefreshRate: Boolean = true,
+    val composeButton: ComposeButtonStyle = ComposeButtonStyle.DEFAULT,
 )
 
 /** SharedPreferences-alapú beállítástároló, StateFlow-val a felület felé. */
@@ -60,6 +70,7 @@ object SettingsStore {
             bubbleSize = p.enum("bubble", BubbleSize.MEDIUM),
             deliveryReports = p.getBoolean("delivery", false),
             highRefreshRate = p.getBoolean("high_refresh", true),
+            composeButton = p.enum("compose_btn", ComposeButtonStyle.DEFAULT),
         )
     }
 
@@ -78,6 +89,7 @@ object SettingsStore {
             ?.putString("bubble", s.bubbleSize.name)
             ?.putBoolean("delivery", s.deliveryReports)
             ?.putBoolean("high_refresh", s.highRefreshRate)
+            ?.putString("compose_btn", s.composeButton.name)
             ?.apply()
     }
 

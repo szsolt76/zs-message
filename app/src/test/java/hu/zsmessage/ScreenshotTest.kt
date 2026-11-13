@@ -68,7 +68,29 @@ class ScreenshotTest {
 
     @Test fun conversations_dark_pink() = paparazzi.snapshot {
         ZsPhoneTheme(dark = true, accent = AccentColor.PINK) {
-            ConversationListScreen(conversations, true, {}, {}, {}, {}, {}, {}, {})
+            ConversationListScreen(conversations, true, {}, {}, {}, {}, {}, {}, {},
+                composeStyle = hu.zsmessage.data.ComposeButtonStyle.FLOAT_ICON_TEXT_COLOR)
+        }
+    }
+
+    @Test fun compose_float_icon() = paparazzi.snapshot {
+        ZsPhoneTheme {
+            ConversationListScreen(conversations, true, {}, {}, {}, {}, {}, {}, {},
+                composeStyle = hu.zsmessage.data.ComposeButtonStyle.FLOAT_ICON)
+        }
+    }
+
+    @Test fun compose_float_icon_text() = paparazzi.snapshot {
+        ZsPhoneTheme {
+            ConversationListScreen(conversations, true, {}, {}, {}, {}, {}, {}, {},
+                composeStyle = hu.zsmessage.data.ComposeButtonStyle.FLOAT_ICON_TEXT)
+        }
+    }
+
+    @Test fun compose_float_icon_color() = paparazzi.snapshot {
+        ZsPhoneTheme {
+            ConversationListScreen(conversations, true, {}, {}, {}, {}, {}, {}, {},
+                composeStyle = hu.zsmessage.data.ComposeButtonStyle.FLOAT_ICON_COLOR)
         }
     }
 

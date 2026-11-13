@@ -1,4 +1,9 @@
-# Zs Message 0.2.0
+# Zs Message 0.2.1
+
+- **„Új üzenet” gomb stílusa állítható** (Beállítások → Megjelenés → Új üzenet gomb):
+  Alapértelmezett (kerek, jobb alsó sarok) · Lebegő ikon · Lebegő ikon és szöveg · Lebegő ikon, színes · Lebegő ikon és szöveg, színes
+
+## A 0.2.0 újdonságai
 
 - **MMS (képes üzenet)**
   - **Fogadás**: a beérkező MMS automatikusan letöltődik, a képek a buborékban jelennek meg (koppintásra teljes képernyő)

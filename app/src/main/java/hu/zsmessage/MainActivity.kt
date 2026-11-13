@@ -267,6 +267,7 @@ private fun MessagesApp(openRequest: Route?, resumeTick: Int, onRequestConsumed:
                     onMarkAllRead = { scope.launch(Dispatchers.IO) { SmsRepository.markAllRead(context) } },
                     onCompose = { routes += Route.New() },
                     onSettings = { routes += Route.Settings },
+                    composeStyle = settings.composeButton,
                 )
             }
         }

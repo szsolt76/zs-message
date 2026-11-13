@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import hu.zsmessage.data.ComposeButtonStyle
 import hu.zsmessage.data.foldText
 import hu.zsmessage.data.numberKey
 import hu.zsmessage.ui.Avatar
@@ -104,6 +105,7 @@ fun ConversationListScreen(
     onMarkAllRead: () -> Unit,
     onCompose: () -> Unit,
     onSettings: () -> Unit,
+    composeStyle: ComposeButtonStyle = ComposeButtonStyle.DEFAULT,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var filterName by rememberSaveable { mutableStateOf(ListFilter.ALL.name) }
@@ -216,30 +218,9 @@ fun ConversationListScreen(
             }
         }
 
-        // Új üzenet: középen lebegő, áttetsző „pirula” (a Zs Phone lebegő sávjának mintájára)
-        Row(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
-                .border(0.7.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f), CircleShape)
-                .padding(5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                Modifier
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .clickable(onClick = onCompose)
-                    .padding(horizontal = 22.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Filled.Edit, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Text("Új üzenet", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Normal)
-            }
-        }
+        ComposeButton(composeStyle, onCompose, Modifier.align(
+            if (composeStyle == ComposeButtonStyle.DEFAULT) Alignment.BottomEnd else Alignment.BottomCenter
+        ))
     }
 
     confirmDelete?.let { c ->
@@ -321,6 +302,53 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
                 Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary)
                     .padding(horizontal = 6.dp, vertical = 1.dp),
             ) { Text(badge.toString(), color = Color.White, fontSize = 11.sp) }
+        }
+    }
+}
+
+/** „Új üzenet” gomb a beállított stílusban. */
+@Composable
+private fun ComposeButton(style: ComposeButtonStyle, onClick: () -> Unit, modifier: Modifier) {
+    val primary = MaterialTheme.colorScheme.primary
+    if (style == ComposeButtonStyle.DEFAULT) {
+        // Eredeti: kerek, színes gomb a jobb alsó sarokban
+        Box(
+            modifier
+                .padding(end = 22.dp, bottom = 26.dp)
+                .size(60.dp)
+                .shadow(8.dp, CircleShape)
+                .clip(CircleShape)
+                .background(primary)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Filled.Edit, "Új üzenet", tint = Color.White, modifier = Modifier.size(26.dp)) }
+        return
+    }
+    val colored = style == ComposeButtonStyle.FLOAT_ICON_COLOR || style == ComposeButtonStyle.FLOAT_ICON_TEXT_COLOR
+    val withText = style == ComposeButtonStyle.FLOAT_ICON_TEXT || style == ComposeButtonStyle.FLOAT_ICON_TEXT_COLOR
+    val fg = if (colored) Color.White else primary
+    // Lebegő, áttetsző „pirula” (a Zs Phone lebegő sávjának mintájára)
+    Box(
+        modifier
+            .padding(bottom = 16.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
+            .border(0.7.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f), CircleShape)
+            .padding(5.dp),
+    ) {
+        Row(
+            Modifier
+                .clip(CircleShape)
+                .background(if (colored) primary else Color.Transparent)
+                .clickable(onClick = onClick)
+                .padding(horizontal = if (withText) 22.dp else 15.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Edit, "Új üzenet", tint = fg, modifier = Modifier.size(if (withText) 20.dp else 24.dp))
+            if (withText) {
+                Spacer(Modifier.width(10.dp))
+                Text("Új üzenet", color = fg, fontSize = 15.sp, fontWeight = FontWeight.Normal)
+            }
         }
     }
 }

@@ -63,6 +63,7 @@ import hu.zsmessage.ui.LocalNavOverlay
 import hu.zsmessage.ui.theme.OneUi
 
 import hu.zsmessage.data.BubbleSize
+import hu.zsmessage.data.ComposeButtonStyle
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Notifications
 
@@ -173,6 +174,9 @@ fun SettingsScreen(
                                 if (settings.customAvatarPath != null) "Kép beállítva – koppints a cseréhez"
                                 else "Galériából, kép nélküli névjegyekhez", onClick = onPickDefaultAvatar)
                         }
+                    }
+                    radioSection("Új üzenet gomb", ComposeButtonStyle.entries.map { it.label }, settings.composeButton.ordinal) { i ->
+                        onChange { it.copy(composeButton = ComposeButtonStyle.entries[i]) }
                     }
                     section("Teljesítmény")
                     item {
