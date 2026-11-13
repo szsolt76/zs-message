@@ -1,9 +1,13 @@
-# Zs Message 0.2.1
+# Zs Message 1.0 🎉
+
+Az első teljes kiadás: Samsung One UI-stílusú SMS- és MMS-alkalmazás, a Zs Phone testvére.
+
+## Újdonságok
 
 - **„Új üzenet” gomb stílusa állítható** (Beállítások → Megjelenés → Új üzenet gomb):
   Alapértelmezett (kerek, jobb alsó sarok) · Lebegő ikon · Lebegő ikon és szöveg · Lebegő ikon, színes · Lebegő ikon és szöveg, színes
 
-## A 0.2.0 újdonságai
+## További funkciók (0.2)
 
 - **MMS (képes üzenet)**
   - **Fogadás**: a beérkező MMS automatikusan letöltődik, a képek a buborékban jelennek meg (koppintásra teljes képernyő)
@@ -16,3 +20,9 @@
 - **Új üzenet** gomb középen lebegve, áttetsző sávban (a Zs Phone lebegő navigációjának mintájára)
 
 **Telepítés:** a 0.1.0 fölé simán ráfrissít.
+
+## Alapfunkciók
+- Beszélgetéslista keresővel, szűrővel, elhúzással, olvasatlan jelvényekkel
+- Buborékos beszélgetésnézet, küldési/kézbesítési állapot, újraküldés
+- Új üzenet névjegyből vagy számmal; SMS fogadás, értesítés közvetlen válasszal
+- Beállítások: téma, színséma, vékony One UI betűk, 120 Hz, buborékméret, Enter = küldés, kézbesítési jelentés
