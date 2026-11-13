@@ -94,6 +94,17 @@ class ScreenshotTest {
         }
     }
 
+    @Test fun thread_selection() = paparazzi.snapshot {
+        ZsPhoneTheme {
+            ThreadScreen(
+                title = "Anya", address = "+36 30 123 4567", photoUri = null, messages = thread,
+                bubbleTextSp = 16, enterToSend = false, showDelivery = true,
+                initialSelection = setOf("sms_6", "sms_7"),
+                onBack = {}, onCall = {}, onSend = {}, onCopy = {}, onForward = {}, onDelete = {}, onRetry = {},
+            )
+        }
+    }
+
     @Test fun new_message() = paparazzi.snapshot {
         ZsPhoneTheme { NewMessageScreen(contacts, onBack = {}, onPick = {}) }
     }

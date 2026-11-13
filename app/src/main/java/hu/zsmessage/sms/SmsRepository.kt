@@ -33,6 +33,8 @@ data class Message(
     val status: Int = Telephony.Sms.STATUS_NONE,
     val isMms: Boolean = false,
     val hasAttachment: Boolean = false,
+    /** MMS képek: content://mms/part/<id> URI-k */
+    val images: List<String> = emptyList(),
 ) {
     val outgoing: Boolean get() = box != Telephony.Sms.MESSAGE_TYPE_INBOX
     val failed: Boolean get() = box == Telephony.Sms.MESSAGE_TYPE_FAILED
@@ -135,20 +137,24 @@ object SmsRepository {
             cr.query(
                 Telephony.Mms.CONTENT_URI,
                 arrayOf(Telephony.Mms._ID, Telephony.Mms.DATE, Telephony.Mms.MESSAGE_BOX, Telephony.Mms.READ),
-                "${Telephony.Mms.THREAD_ID}=?", arrayOf(threadId.toString()), null,
+                "${Telephony.Mms.THREAD_ID}=? AND ${Telephony.Mms.MESSAGE_TYPE}!=${0x82}", arrayOf(threadId.toString()), null,
             )?.use { c ->
                 while (c.moveToNext()) {
                     val id = c.getLong(0)
                     var text = ""
                     var attach = false
+                    val images = ArrayList<String>()
                     cr.query(
-                        Uri.parse("content://mms/part"), arrayOf("ct", "text"),
+                        Uri.parse("content://mms/part"), arrayOf("_id", "ct", "text"),
                         "mid=?", arrayOf(id.toString()), null,
                     )?.use { p ->
                         while (p.moveToNext()) {
-                            val ct = p.getString(0).orEmpty()
-                            if (ct == "text/plain") text += p.getString(1).orEmpty()
-                            else if (ct != "application/smil") attach = true
+                            val ct = p.getString(1).orEmpty()
+                            when {
+                                ct.startsWith("text/plain") -> text += p.getString(2).orEmpty()
+                                ct.startsWith("image/") -> images += "content://mms/part/${p.getLong(0)}"
+                                ct != "application/smil" -> attach = true
+                            }
                         }
                     }
                     val box = c.getInt(2)
@@ -156,9 +162,13 @@ object SmsRepository {
                         id = id, threadId = threadId, address = "",
                         body = text,
                         date = c.getLong(1) * 1000L, // MMS dátum másodpercben
-                        box = if (box == Telephony.Mms.MESSAGE_BOX_INBOX) Telephony.Sms.MESSAGE_TYPE_INBOX
-                        else Telephony.Sms.MESSAGE_TYPE_SENT,
-                        read = c.getInt(3) == 1, isMms = true, hasAttachment = attach,
+                        box = when (box) {
+                            Telephony.Mms.MESSAGE_BOX_INBOX -> Telephony.Sms.MESSAGE_TYPE_INBOX
+                            Telephony.Mms.MESSAGE_BOX_OUTBOX -> Telephony.Sms.MESSAGE_TYPE_OUTBOX
+                            Telephony.Mms.MESSAGE_BOX_FAILED -> Telephony.Sms.MESSAGE_TYPE_FAILED
+                            else -> Telephony.Sms.MESSAGE_TYPE_SENT
+                        },
+                        read = c.getInt(3) == 1, isMms = true, hasAttachment = attach, images = images,
                     )
                 }
             }

@@ -69,6 +69,7 @@ import hu.zsmessage.data.SettingsStore
 import hu.zsmessage.data.ThemeMode
 import hu.zsmessage.data.AvatarStyle
 import hu.zsmessage.data.numberKey
+import hu.zsmessage.mms.MmsTransport
 import hu.zsmessage.sms.Conversation
 import hu.zsmessage.sms.Message
 import hu.zsmessage.sms.MessageNotifications
@@ -345,6 +346,10 @@ private fun ThreadRoute(
     val settings by SettingsStore.state.collectAsStateWithLifecycle()
     var threadId by remember { mutableStateOf(r.threadId) }
     var messages by remember { mutableStateOf(emptyList<Message>()) }
+    val attachments = remember { mutableStateListOf<Uri>() }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(5)) { uris ->
+        attachments += uris.filter { it !in attachments }.take(5 - attachments.size)
+    }
 
     LaunchedEffect(r) {
         if (threadId == null && r.address.isNotBlank()) {
@@ -369,19 +374,42 @@ private fun ThreadRoute(
         enterToSend = settings.enterToSend,
         showDelivery = settings.deliveryReports,
         initialDraft = r.draft,
+        attachments = attachments.map { it.toString() },
         onBack = onBack,
         onCall = if (address.isNotBlank()) ({ dial(context, address) }) else null,
         onSend = { text ->
-            if (address.isBlank()) Toast.makeText(context, "Nincs címzett", Toast.LENGTH_SHORT).show()
-            else SmsSender.send(context, address, text)
+            when {
+                address.isBlank() -> Toast.makeText(context, "Nincs címzett", Toast.LENGTH_SHORT).show()
+                attachments.isNotEmpty() -> {
+                    MmsTransport.send(context, address, text, attachments.toList())
+                    attachments.clear()
+                }
+                else -> SmsSender.send(context, address, text)
+            }
         },
-        onCopy = { m ->
-            clipboard.setText(AnnotatedString(m.body))
-            Toast.makeText(context, "Másolva", Toast.LENGTH_SHORT).show()
+        onAddAttachment = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onRemoveAttachment = { i -> if (i in attachments.indices) attachments.removeAt(i) },
+        onCopy = { list ->
+            clipboard.setText(AnnotatedString(list.joinToString("\n") { it.body }))
+            Toast.makeText(context, if (list.size > 1) "${list.size} üzenet másolva" else "Másolva", Toast.LENGTH_SHORT).show()
+        },
+        onShare = { list ->
+            runCatching {
+                context.startActivity(
+                    Intent.createChooser(
+                        Intent(Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, list.joinToString("\n") { it.body }),
+                        "Megosztás",
+                    )
+                )
+            }
         },
         onForward = onForward,
-        onDelete = { m -> scope.launch(Dispatchers.IO) { SmsRepository.deleteMessage(context, m) } },
-        onRetry = { m -> SmsSender.resend(context, m.copy(address = m.address.ifBlank { address })) },
+        onDelete = { list -> scope.launch(Dispatchers.IO) { list.forEach { SmsRepository.deleteMessage(context, it) } } },
+        onRetry = { m ->
+            if (m.isMms) MmsTransport.resend(context, m.id, address)
+            else SmsSender.resend(context, m.copy(address = m.address.ifBlank { address }))
+        },
     )
 }
 

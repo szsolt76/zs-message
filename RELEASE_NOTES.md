@@ -1,17 +1,13 @@
-# Zs Message 0.1.0 – első verzió
+# Zs Message 0.2.0
 
-Samsung One UI-stílusú SMS-alkalmazás, a Zs Phone testvére.
+- **MMS (képes üzenet)**
+  - **Fogadás**: a beérkező MMS automatikusan letöltődik, a képek a buborékban jelennek meg (koppintásra teljes képernyő)
+  - **Küldés**: kép csatolása a 🖼️ gombbal (max. 5 kép), a képek automatikusan a szolgáltatói méretkorlát alá tömörítődnek
+  - Sikertelen MMS újraküldhető; letöltési/küldési hibáról értesítés
+  - *Az MMS-hez mobilnet kell (wifin is a mobilhálózaton keresztül megy).*
+- **Kijelölés hosszú nyomásra**: több üzenet is kijelölhető; felül Másolás · Szöveg kijelölése · Továbbítás · Megosztás · Törlés
+  (a „Szöveg kijelölése” egy üzenet tetszőleges részének kijelöléséhez)
+- **Szerkesztő gombok** az írómező felett: Kivágás · Másolás · Beillesztés · Mind kijelöl
+- **Új üzenet** gomb középen lebegve, áttetsző sávban (a Zs Phone lebegő navigációjának mintájára)
 
-- **Beszélgetések**: névjegykép és név, kétsoros előnézet, olvasatlan jelvény, keresés (név, szám, szöveg – ékezetfüggetlen),
-  Összes / Olvasatlan szűrő; elhúzás: jobbra hívás, balra törlés; hosszú nyomás: olvasott / hívás / törlés
-- **Beszélgetésnézet**: buborékok csoportosítva, dátum-elválasztók, küldési állapot (küldés… / kézbesítve / sikertelen → újraküldés),
-  hosszú nyomás: másolás, továbbítás, törlés; SMS-szegmensszámláló hosszú üzenetnél
-- **Új üzenet**: címzett névjegyből vagy beírt számmal
-- **SMS küldés és fogadás**, értesítés közvetlen **válasz** és **olvasott** gombbal
-- **Válasz üzenettel** hívás elutasításakor
-- **Beállítások**: téma, színséma, kép nélküli névjegyek, 120 Hz, buborék-szövegméret, Enter = küldés, kézbesítési jelentés,
-  elhúzás, értesítés-előnézet
-
-**Korlát:** az MMS (képes üzenet) egyelőre csak megjeleníthető; letöltés és küldés egy későbbi verzióban jön.
-
-**Telepítés:** telepítsd az APK-t, első indításkor fogadd el, hogy ez legyen az alapértelmezett SMS-alkalmazás.
+**Telepítés:** a 0.1.0 fölé simán ráfrissít.

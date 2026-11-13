@@ -2,6 +2,7 @@ package hu.zsmessage.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,30 +13,44 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.automirrored.outlined.Forward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -48,13 +63,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import hu.zsmessage.sms.Message
 import hu.zsmessage.ui.Avatar
 import java.text.SimpleDateFormat
@@ -66,6 +91,9 @@ private sealed interface Row2 {
     data class Day(val label: String) : Row2
     data class Msg(val m: Message, val firstInGroup: Boolean, val lastInGroup: Boolean) : Row2
 }
+
+/** Üzenet egyedi kulcsa (SMS és MMS azonosítók külön számtérben vannak). */
+fun Message.key(): String = (if (isMms) "mms_" else "sms_") + id
 
 private fun dayLabel(millis: Long): String {
     val now = Calendar.getInstance()
@@ -105,17 +133,31 @@ fun ThreadScreen(
     enterToSend: Boolean,
     showDelivery: Boolean,
     initialDraft: String = "",
+    attachments: List<String> = emptyList(),
+    initialSelection: Set<String> = emptySet(),
     onBack: () -> Unit,
     onCall: (() -> Unit)?,
     onSend: (String) -> Unit,
-    onCopy: (Message) -> Unit,
+    onAddAttachment: () -> Unit = {},
+    onRemoveAttachment: (Int) -> Unit = {},
+    onCopy: (List<Message>) -> Unit,
+    onShare: (List<Message>) -> Unit = {},
     onForward: (Message) -> Unit,
-    onDelete: (Message) -> Unit,
+    onDelete: (List<Message>) -> Unit,
     onRetry: (Message) -> Unit,
 ) {
-    var draft by rememberSaveable { mutableStateOf(initialDraft) }
-    var menuFor by remember { mutableStateOf<Long?>(null) }
+    val clipboard = LocalClipboardManager.current
+    var draft by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(initialDraft, TextRange(initialDraft.length)))
+    }
+    var inputFocused by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(initialSelection) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var textSelectFor by remember { mutableStateOf<Message?>(null) }
+    var viewImage by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    val selecting = selected.isNotEmpty()
+    BackHandlerCompat(enabled = selecting) { selected = emptySet() }
 
     // a legújabb elöl (reverseLayout), dátum-elválasztókkal és csoportosítással
     val rows = remember(messages) {
@@ -132,29 +174,51 @@ fun ThreadScreen(
         }
         out.reversed()
     }
+    val selectedMessages = messages.filter { it.key() in selected }
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(0) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        // ---- fejléc ----
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Vissza", tint = MaterialTheme.colorScheme.onBackground)
-            }
-            Avatar(title, address.ifBlank { title }, 40.dp, photoUri)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onBackground)
-                if (address.isNotBlank() && address != title) {
-                    Text(address, fontSize = 13.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // ---- fejléc: normál vagy kijelölő mód ----
+        if (selecting) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = { selected = emptySet() }) {
+                    Icon(Icons.Outlined.Close, "Kijelölés megszüntetése", tint = MaterialTheme.colorScheme.onBackground)
                 }
+                Text("${selected.size} kijelölve", fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f))
+                ToolIcon(Icons.Outlined.ContentCopy, "Másolás") { onCopy(selectedMessages); selected = emptySet() }
+                if (selectedMessages.size == 1) {
+                    val one = selectedMessages.first()
+                    if (one.body.isNotBlank()) ToolIcon(Icons.Outlined.TextFields, "Szöveg kijelölése") { textSelectFor = one }
+                    ToolIcon(Icons.AutoMirrored.Outlined.Forward, "Továbbítás") { onForward(one); selected = emptySet() }
+                }
+                ToolIcon(Icons.Outlined.Share, "Megosztás") { onShare(selectedMessages); selected = emptySet() }
+                ToolIcon(Icons.Outlined.Delete, "Törlés") { confirmDelete = true }
             }
-            if (onCall != null) {
-                IconButton(onClick = onCall) {
-                    Icon(Icons.Outlined.Call, "Hívás", tint = MaterialTheme.colorScheme.onBackground)
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Vissza", tint = MaterialTheme.colorScheme.onBackground)
+                }
+                Avatar(title, address.ifBlank { title }, 40.dp, photoUri)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    if (address.isNotBlank() && address != title) {
+                        Text(address, fontSize = 13.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (onCall != null) {
+                    IconButton(onClick = onCall) {
+                        Icon(Icons.Outlined.Call, "Hívás", tint = MaterialTheme.colorScheme.onBackground)
+                    }
                 }
             }
         }
@@ -169,7 +233,7 @@ fun ThreadScreen(
             items(rows, key = { r ->
                 when (r) {
                     is Row2.Day -> "d_${r.label}"
-                    is Row2.Msg -> "${if (r.m.isMms) "mms" else "sms"}_${r.m.id}"
+                    is Row2.Msg -> r.m.key()
                 }
             }) { r ->
                 when (r) {
@@ -178,38 +242,105 @@ fun ThreadScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
                     )
-                    is Row2.Msg -> Box {
+                    is Row2.Msg -> {
+                        val k = r.m.key()
+                        val isSel = k in selected
                         Bubble(
-                            r, bubbleTextSp, showDelivery,
-                            Modifier.combinedClickable(
-                                onClick = { if (r.m.failed) onRetry(r.m) },
-                                onLongClick = { menuFor = r.m.id },
+                            r, bubbleTextSp, showDelivery, isSel, selecting,
+                            onImageClick = { uri -> if (selecting) selected = toggle(selected, k) else viewImage = uri },
+                            modifier = Modifier.combinedClickable(
+                                onClick = {
+                                    when {
+                                        selecting -> selected = toggle(selected, k)
+                                        r.m.failed -> onRetry(r.m)
+                                    }
+                                },
+                                onLongClick = { selected = toggle(selected, k) },
                             ),
                         )
-                        DropdownMenu(expanded = menuFor == r.m.id, onDismissRequest = { menuFor = null }) {
-                            DropdownMenuItem(text = { Text("Másolás") }, onClick = { menuFor = null; onCopy(r.m) })
-                            DropdownMenuItem(text = { Text("Továbbítás") }, onClick = { menuFor = null; onForward(r.m) })
-                            if (r.m.failed) DropdownMenuItem(text = { Text("Újraküldés") }, onClick = { menuFor = null; onRetry(r.m) })
-                            DropdownMenuItem(text = { Text("Törlés") }, onClick = { menuFor = null; onDelete(r.m) })
-                        }
                     }
                 }
             }
         }
 
-        // ---- beviteli sáv ----
-        val (parts, left) = segmentInfo(draft)
-        if (draft.length > 100) {
-            Text(
-                "$left • $parts SMS", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(end = 84.dp),
-            )
+        // ---- csatolt képek előnézete ----
+        if (attachments.isNotEmpty()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 6.dp),
+            ) {
+                items(attachments.size) { i ->
+                    Box {
+                        AsyncImage(
+                            model = attachments[i], contentDescription = null, contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(76.dp).clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                        )
+                        Box(
+                            Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.55f)).clickable { onRemoveAttachment(i) },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Outlined.Close, "Eltávolítás", tint = Color.White, modifier = Modifier.size(14.dp)) }
+                    }
+                }
+            }
         }
+
+        // ---- szerkesztő segédgombok (kivágás, másolás, beillesztés, mindet kijelöl) ----
+        if (inputFocused) {
+            val sel = draft.selection
+            val hasText = draft.text.isNotEmpty()
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EditChip(Icons.Outlined.ContentCut, "Kivágás", hasText) {
+                    val r = if (sel.collapsed) TextRange(0, draft.text.length) else sel
+                    clipboard.setText(AnnotatedString(draft.text.substring(r.min, r.max)))
+                    draft = TextFieldValue(draft.text.removeRange(r.min, r.max), TextRange(r.min))
+                }
+                EditChip(Icons.Outlined.ContentCopy, "Másolás", hasText) {
+                    val r = if (sel.collapsed) TextRange(0, draft.text.length) else sel
+                    clipboard.setText(AnnotatedString(draft.text.substring(r.min, r.max)))
+                }
+                EditChip(Icons.Outlined.ContentPaste, "Beillesztés", true) {
+                    val clip = clipboard.getText()?.text.orEmpty()
+                    if (clip.isNotEmpty()) {
+                        val t = draft.text.replaceRange(sel.min, sel.max, clip)
+                        draft = TextFieldValue(t, TextRange(sel.min + clip.length))
+                    }
+                }
+                EditChip(Icons.Outlined.SelectAll, "Mind", hasText) {
+                    draft = draft.copy(selection = TextRange(0, draft.text.length))
+                }
+                Spacer(Modifier.weight(1f))
+                val (parts, left) = segmentInfo(draft.text)
+                if (draft.text.length > 100 && attachments.isEmpty()) {
+                    Text("$left • $parts SMS", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (attachments.isNotEmpty()) {
+                    Text("MMS", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+
+        // ---- beviteli sáv ----
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 4.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 10.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            val send = { if (draft.isNotBlank()) { onSend(draft); draft = "" } }
+            val canSend = draft.text.isNotBlank() || attachments.isNotEmpty()
+            val send = {
+                if (canSend) {
+                    onSend(draft.text)
+                    draft = TextFieldValue("")
+                }
+            }
+            IconButton(onClick = onAddAttachment, modifier = Modifier.padding(bottom = 4.dp)) {
+                Icon(Icons.Outlined.AddPhotoAlternate, "Kép csatolása", tint = MaterialTheme.colorScheme.primary)
+            }
             TextField(
                 value = draft,
                 onValueChange = { draft = it },
@@ -228,30 +359,111 @@ fun ThreadScreen(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).onFocusChanged { inputFocused = it.isFocused },
             )
             Spacer(Modifier.width(8.dp))
-            val enabled = draft.isNotBlank()
             Box(
                 Modifier
                     .size(52.dp)
                     .clip(CircleShape)
-                    .background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    .then(if (enabled) Modifier.combinedClickable(onClick = { send() }) else Modifier),
+                    .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                    .then(if (canSend) Modifier.clickable { send() } else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.Send, "Küldés",
-                    tint = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (canSend) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp),
                 )
             }
         }
     }
+
+    // ---- párbeszédek ----
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(if (selected.size == 1) "Üzenet törlése" else "${selected.size} üzenet törlése") },
+            text = { Text("A kijelölt üzenetek véglegesen törlődnek.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onDelete(selectedMessages); selected = emptySet()
+                }) { Text("Törlés", color = Color(0xFFE53935)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Mégse") } },
+        )
+    }
+    textSelectFor?.let { m ->
+        AlertDialog(
+            onDismissRequest = { textSelectFor = null },
+            title = { Text("Szöveg kijelölése") },
+            text = {
+                Column {
+                    Text("Nyomd hosszan a szöveget, és húzd a jelölőket a kívánt részig.",
+                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(12.dp))
+                    SelectionContainer { Text(m.body, fontSize = bubbleTextSp.sp, lineHeight = (bubbleTextSp + 6).sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    clipboard.setText(AnnotatedString(m.body)); textSelectFor = null; selected = emptySet()
+                }) { Text("Mind másolása") }
+            },
+            dismissButton = { TextButton(onClick = { textSelectFor = null }) { Text("Kész") } },
+        )
+    }
+    viewImage?.let { uri ->
+        Dialog(onDismissRequest = { viewImage = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(
+                Modifier.fillMaxSize().background(Color.Black).clickable { viewImage = null },
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(model = uri, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+private fun toggle(set: Set<String>, k: String) = if (k in set) set - k else set + k
+
+@Composable
+private fun BackHandlerCompat(enabled: Boolean, onBack: () -> Unit) {
+    androidx.activity.compose.BackHandler(enabled = enabled, onBack = onBack)
 }
 
 @Composable
-private fun Bubble(r: Row2.Msg, textSp: Int, showDelivery: Boolean, modifier: Modifier) {
+private fun ToolIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick) { Icon(icon, label, tint = MaterialTheme.colorScheme.onBackground) }
+}
+
+@Composable
+private fun EditChip(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val alpha = if (enabled) 1f else 0.35f
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, label, tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha), modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+    }
+}
+
+@Composable
+private fun Bubble(
+    r: Row2.Msg,
+    textSp: Int,
+    showDelivery: Boolean,
+    isSelected: Boolean,
+    selecting: Boolean,
+    onImageClick: (String) -> Unit,
+    modifier: Modifier,
+) {
     val m = r.m
     val out = m.outgoing
     val big = 20.dp
@@ -259,7 +471,7 @@ private fun Bubble(r: Row2.Msg, textSp: Int, showDelivery: Boolean, modifier: Mo
     val shape = if (out) RoundedCornerShape(
         topStart = big, bottomStart = big,
         topEnd = if (r.firstInGroup) big else small,
-        bottomEnd = if (r.lastInGroup) small else small,
+        bottomEnd = small,
     ) else RoundedCornerShape(
         topEnd = big, bottomEnd = big,
         topStart = if (r.firstInGroup) big else small,
@@ -275,45 +487,78 @@ private fun Bubble(r: Row2.Msg, textSp: Int, showDelivery: Boolean, modifier: Mo
         out -> Color.White
         else -> MaterialTheme.colorScheme.onSurface
     }
-    Column(
-        Modifier.fillMaxWidth().padding(top = if (r.firstInGroup) 6.dp else 2.dp),
-        horizontalAlignment = if (out) Alignment.End else Alignment.Start,
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
+            .padding(top = if (r.firstInGroup) 6.dp else 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier
-                .widthIn(max = 290.dp)
-                .clip(shape)
-                .background(bg)
-                .padding(horizontal = 14.dp, vertical = 9.dp)
-        ) {
-            if (m.hasAttachment) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.AttachFile, null, tint = fg, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Melléklet (MMS)", color = fg, fontSize = (textSp - 2).sp)
-                }
-                if (m.body.isNotBlank()) Spacer(Modifier.height(4.dp))
-            }
-            if (m.body.isNotBlank()) {
-                Text(m.body, color = fg, fontSize = textSp.sp, lineHeight = (textSp + 5).sp)
-            }
+        if (selecting) {
+            Icon(
+                Icons.Filled.CheckCircle, null,
+                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.padding(start = 2.dp, end = 6.dp).size(22.dp),
+            )
         }
-        if (r.lastInGroup || m.failed || m.pending) {
-            Row(
-                Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Column(Modifier.weight(1f), horizontalAlignment = if (out) Alignment.End else Alignment.Start) {
+            Column(
+                modifier
+                    .widthIn(max = 290.dp)
+                    .clip(shape)
+                    .background(bg)
+                    .padding(
+                        horizontal = if (m.images.isNotEmpty() && m.body.isBlank()) 4.dp else 14.dp,
+                        vertical = if (m.images.isNotEmpty() && m.body.isBlank()) 4.dp else 9.dp,
+                    )
             ) {
-                if (m.failed) {
-                    Icon(Icons.Outlined.ErrorOutline, null, tint = Color(0xFFE53935), modifier = Modifier.size(14.dp))
-                    Text("Nem sikerült elküldeni – koppints az újraküldéshez", fontSize = 11.sp, color = Color(0xFFE53935))
-                } else {
-                    val status = when {
-                        m.pending -> "Küldés…"
-                        out && showDelivery && m.delivered -> "Kézbesítve · ${timeFmt.format(m.date)}"
-                        else -> timeFmt.format(m.date)
+                m.images.forEach { uri ->
+                    AsyncImage(
+                        model = uri, contentDescription = "Kép", contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .widthIn(max = 260.dp)
+                            .heightIn(min = 120.dp, max = 320.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onImageClick(uri) },
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (m.hasAttachment && m.images.isEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.AttachFile, null, tint = fg, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Melléklet (MMS)", color = fg, fontSize = (textSp - 2).sp)
                     }
-                    Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (m.body.isNotBlank()) Spacer(Modifier.height(4.dp))
+                }
+                if (m.body.isNotBlank()) {
+                    Text(
+                        m.body, color = fg, fontSize = textSp.sp, lineHeight = (textSp + 5).sp,
+                        modifier = if (m.images.isNotEmpty()) Modifier.padding(horizontal = 10.dp, vertical = 4.dp) else Modifier,
+                    )
+                }
+            }
+            if (r.lastInGroup || m.failed || m.pending) {
+                Row(
+                    Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (m.failed) {
+                        Icon(Icons.Outlined.ErrorOutline, null, tint = Color(0xFFE53935), modifier = Modifier.size(14.dp))
+                        Text("Nem sikerült elküldeni – koppints az újraküldéshez", fontSize = 11.sp, color = Color(0xFFE53935))
+                    } else {
+                        val status = when {
+                            m.pending -> "Küldés…"
+                            out && showDelivery && m.delivered -> "Kézbesítve · ${timeFmt.format(m.date)}"
+                            else -> timeFmt.format(m.date)
+                        }
+                        Text(
+                            (if (m.isMms) "MMS · " else "") + status,
+                            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-feature android:name="android.hardware.telephony" android:required="true" />
 
@@ -71,6 +72,20 @@
                 <data android:mimeType="application/vnd.wap.mms-message" />
             </intent-filter>
         </receiver>
+
+        <!-- MMS letöltés / küldés eredménye -->
+        <receiver android:name=".mms.MmsResultReceiver" android:exported="false" />
+
+        <!-- MMS PDU-fájlok átadása a rendszer MMS-szolgáltatásának -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.mmsfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/mms_paths" />
+        </provider>
 
         <!-- Küldési / kézbesítési visszajelzés -->
         <receiver android:name=".sms.SmsStatusReceiver" android:exported="false" />

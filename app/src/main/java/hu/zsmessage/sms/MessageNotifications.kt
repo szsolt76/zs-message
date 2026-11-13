@@ -73,7 +73,8 @@ object MessageNotifications {
         val style = NotificationCompat.MessagingStyle(me)
         if (preview) {
             unread.ifEmpty { listOf(null) }.forEach { m ->
-                style.addMessage(m?.body ?: "Új üzenet", m?.date ?: System.currentTimeMillis(), sender)
+                val body = m?.body?.takeIf { it.isNotBlank() } ?: if (m?.images?.isNotEmpty() == true) "📷 Kép" else "Új üzenet"
+                style.addMessage(body, m?.date ?: System.currentTimeMillis(), sender)
             }
         } else {
             style.addMessage("Új üzenet", System.currentTimeMillis(), sender)
@@ -132,13 +133,14 @@ object MessageNotifications {
     }
 
     @SuppressLint("MissingPermission")
-    fun showMmsNotSupported(ctx: Context) {
+    fun showMmsFailed(ctx: Context, text: String) {
         ensureChannels(ctx)
         if (!canPost(ctx)) return
         val n = NotificationCompat.Builder(ctx, CH_STATUS)
             .setSmallIcon(R.drawable.ic_stat_message)
-            .setContentTitle("Képes üzenet (MMS) érkezett")
-            .setContentText("Az MMS letöltése a Zs Message egy későbbi verziójában lesz elérhető.")
+            .setContentTitle("Képes üzenet (MMS)")
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(ctx).notify(ID_MMS, n)

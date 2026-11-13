@@ -43,12 +43,21 @@ class SmsReceiver : BroadcastReceiver() {
 }
 
 /**
- * MMS értesítés (WAP push). Az alapértelmezett SMS-app szerephez kötelező;
- * a képes üzenetek letöltése egy későbbi verzióban jön – addig értesítést adunk róla.
+ * MMS értesítés (WAP push): a PDU-ból kiolvassuk a letöltési címet, és elindítjuk a letöltést.
  */
 class MmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MessageNotifications.showMmsNotSupported(context)
+        val pdu = intent.getByteArrayExtra("data") ?: return
+        val subId = intent.getIntExtra(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX, intent.getIntExtra("subscription", -1))
+        val pending = goAsync()
+        receiverScope.launch {
+            try {
+                SettingsStore.init(context)
+                hu.zsmessage.mms.MmsTransport.onWapPush(context, pdu, subId)
+            } finally {
+                pending.finish()
+            }
+        }
     }
 }
 

@@ -2,6 +2,7 @@ package hu.zsmessage.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -215,18 +216,30 @@ fun ConversationListScreen(
             }
         }
 
-        // Új üzenet gomb (One UI: kerek, jobb alsó sarok)
-        Box(
+        // Új üzenet: középen lebegő, áttetsző „pirula” (a Zs Phone lebegő sávjának mintájára)
+        Row(
             Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 22.dp, bottom = 26.dp)
-                .size(60.dp)
-                .shadow(8.dp, CircleShape)
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-                .clickable(onClick = onCompose),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Filled.Edit, "Új üzenet", tint = Color.White, modifier = Modifier.size(26.dp)) }
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
+                .border(0.7.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f), CircleShape)
+                .padding(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                Modifier
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .clickable(onClick = onCompose)
+                    .padding(horizontal = 22.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Edit, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Új üzenet", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Normal)
+            }
+        }
     }
 
     confirmDelete?.let { c ->
