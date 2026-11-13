@@ -1,0 +1,313 @@
+package hu.zsmessage.ui.screens
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import hu.zsmessage.data.foldText
+import hu.zsmessage.data.numberKey
+import hu.zsmessage.ui.Avatar
+import hu.zsmessage.ui.LargeTitle
+import hu.zsmessage.ui.RowDivider
+import hu.zsmessage.ui.SwipeActions
+import hu.zsmessage.ui.groupedCard
+import hu.zsmessage.ui.theme.OneUi
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+/** A listában megjelenő beszélgetés (névvel, képpel feloldva). */
+data class ConversationUi(
+    val threadId: Long,
+    val address: String,
+    val title: String,
+    val photoUri: String?,
+    val snippet: String,
+    val date: Long,
+    val unread: Int,
+    val isGroup: Boolean = false,
+)
+
+/** One UI-szerű időbélyeg: ma → óra:perc, idén → hónap nap, régebben → év. */
+fun shortTime(millis: Long): String {
+    val now = Calendar.getInstance()
+    val c = Calendar.getInstance().apply { timeInMillis = millis }
+    val hu = Locale("hu")
+    return when {
+        now.get(Calendar.YEAR) == c.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == c.get(Calendar.DAY_OF_YEAR) ->
+            SimpleDateFormat("HH:mm", hu).format(millis)
+        now.get(Calendar.YEAR) == c.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) - c.get(Calendar.DAY_OF_YEAR) == 1 -> "Tegnap"
+        now.get(Calendar.YEAR) == c.get(Calendar.YEAR) -> SimpleDateFormat("MMM d.", hu).format(millis)
+        else -> SimpleDateFormat("yyyy. MM. dd.", hu).format(millis)
+    }
+}
+
+private enum class ListFilter(val label: String) { ALL("Összes"), UNREAD("Olvasatlan") }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ConversationListScreen(
+    conversations: List<ConversationUi>,
+    swipeEnabled: Boolean,
+    onOpen: (ConversationUi) -> Unit,
+    onCall: (ConversationUi) -> Unit,
+    onDelete: (ConversationUi) -> Unit,
+    onMarkRead: (ConversationUi) -> Unit,
+    onMarkAllRead: () -> Unit,
+    onCompose: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var filterName by rememberSaveable { mutableStateOf(ListFilter.ALL.name) }
+    val filter = ListFilter.valueOf(filterName)
+    var menuOpen by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<ConversationUi?>(null) }
+    var longPressed by remember { mutableStateOf<Long?>(null) }
+
+    val totalUnread = conversations.sumOf { it.unread }
+    val shown = remember(conversations, query, filter) {
+        val q = foldText(query.trim())
+        val digits = numberKey(query)
+        conversations.filter { c ->
+            (filter == ListFilter.ALL || c.unread > 0) && (
+                q.isEmpty() || foldText(c.title).contains(q) || foldText(c.snippet).contains(q) ||
+                    (digits.length >= 3 && numberKey(c.address).contains(digits))
+                )
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 110.dp)) {
+            item {
+                Box(Modifier.fillMaxWidth().height(48.dp)) {
+                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Outlined.MoreVert, "Továbbiak", tint = MaterialTheme.colorScheme.onBackground)
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            if (totalUnread > 0) {
+                                DropdownMenuItem(text = { Text("Mind olvasott") }, onClick = { menuOpen = false; onMarkAllRead() })
+                            }
+                            DropdownMenuItem(text = { Text("Beállítások") }, onClick = { menuOpen = false; onSettings() })
+                        }
+                    }
+                }
+            }
+            item {
+                LargeTitle("Üzenetek", if (totalUnread > 0) "$totalUnread olvasatlan üzenet" else null)
+            }
+            item {
+                TextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Keresés", maxLines = 1) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Törlés") }
+                    },
+                    singleLine = true,
+                    shape = OneUi.CardShape,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                )
+            }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(ListFilter.entries.size) { i ->
+                        val f = ListFilter.entries[i]
+                        Pill(f.label, filter == f, if (f == ListFilter.UNREAD && totalUnread > 0) totalUnread else null) {
+                            filterName = f.name
+                        }
+                    }
+                }
+            }
+            if (shown.isEmpty()) {
+                item {
+                    Text(
+                        if (conversations.isEmpty()) "Még nincsenek üzenetek" else "Nincs találat",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(40.dp),
+                    )
+                }
+            }
+            itemsIndexed(shown, key = { _, c -> c.threadId }) { i, c ->
+                Column(Modifier.groupedCard(i, shown.size)) {
+                    SwipeActions(
+                        enabled = swipeEnabled && !c.isGroup,
+                        onCall = { onCall(c) },
+                        onMessage = { confirmDelete = c },
+                        leftLabel = "Törlés",
+                        leftIcon = Icons.Filled.Delete,
+                        leftColor = Color(0xFFE53935),
+                    ) {
+                        Box {
+                            ConversationRow(
+                                c,
+                                Modifier.combinedClickable(
+                                    onClick = { onOpen(c) },
+                                    onLongClick = { longPressed = c.threadId },
+                                ),
+                            )
+                            DropdownMenu(expanded = longPressed == c.threadId, onDismissRequest = { longPressed = null }) {
+                                if (c.unread > 0) DropdownMenuItem(text = { Text("Olvasottnak jelöl") }, onClick = { longPressed = null; onMarkRead(c) })
+                                if (!c.isGroup) DropdownMenuItem(text = { Text("Hívás") }, onClick = { longPressed = null; onCall(c) })
+                                DropdownMenuItem(text = { Text("Törlés") }, onClick = { longPressed = null; confirmDelete = c })
+                            }
+                        }
+                    }
+                    if (i < shown.size - 1) RowDivider()
+                }
+            }
+        }
+
+        // Új üzenet gomb (One UI: kerek, jobb alsó sarok)
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 22.dp, bottom = 26.dp)
+                .size(60.dp)
+                .shadow(8.dp, CircleShape)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary)
+                .clickable(onClick = onCompose),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Filled.Edit, "Új üzenet", tint = Color.White, modifier = Modifier.size(26.dp)) }
+    }
+
+    confirmDelete?.let { c ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Beszélgetés törlése") },
+            text = { Text("Törlöd a teljes beszélgetést ezzel: ${c.title}?") },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = null; onDelete(c) }) { Text("Törlés", color = Color(0xFFE53935)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Mégse") } },
+        )
+    }
+}
+
+@Composable
+private fun ConversationRow(c: ConversationUi, modifier: Modifier) {
+    val unread = c.unread > 0
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(c.title, c.address.ifBlank { c.title }, 50.dp, c.photoUri)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    c.title, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontWeight = if (unread) FontWeight.Medium else FontWeight.Light,
+                    color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    shortTime(c.date), fontSize = 12.sp,
+                    color = if (unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    c.snippet.ifBlank { "Melléklet" }, fontSize = 14.sp, maxLines = 2, lineHeight = 18.sp,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (unread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (unread) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(c.unread.toString(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> Unit) {
+    val bg = if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface
+    val fg = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = fg, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Normal else FontWeight.Light)
+        if (badge != null) {
+            Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+            ) { Text(badge.toString(), color = Color.White, fontSize = 11.sp) }
+        }
+    }
+}

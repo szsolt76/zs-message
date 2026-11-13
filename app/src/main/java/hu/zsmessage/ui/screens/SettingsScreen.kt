@@ -1,0 +1,577 @@
+package hu.zsmessage.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import hu.zsmessage.data.AccentColor
+import hu.zsmessage.data.AppSettings
+import hu.zsmessage.data.AvatarStyle
+import hu.zsmessage.data.ThemeMode
+import hu.zsmessage.ui.LocalNavOverlay
+import hu.zsmessage.ui.theme.OneUi
+
+import hu.zsmessage.data.BubbleSize
+import androidx.compose.material.icons.automirrored.filled.Message
+import androidx.compose.material.icons.filled.Notifications
+
+private enum class Page(val title: String) {
+    MAIN("Beállítások"),
+    APPEARANCE("Megjelenés"),
+    MESSAGES("Üzenetek"),
+    NOTIFICATIONS("Értesítések"),
+    ABOUT("Névjegy"),
+}
+
+private val Purple = Color(0xFF7C5CFF)
+private val Blue = Color(0xFF2C8CF4)
+private val Red = Color(0xFFFF5A5F)
+private val Gray = Color(0xFF8E8E93)
+
+private val THEME_LABELS = listOf("Rendszer", "Világos", "Sötét")
+private val AVATAR_LABELS = listOf("Kezdőbetű", "Általános ikon", "Saját kép")
+
+@Composable
+fun SettingsScreen(
+    settings: AppSettings,
+    isDefaultApp: Boolean,
+    versionName: String,
+    onChange: ((AppSettings) -> AppSettings) -> Unit,
+    onRequestDefault: () -> Unit,
+    onBack: () -> Unit,
+    onPickDefaultAvatar: () -> Unit = {},
+    onOpenNotificationSettings: () -> Unit = {},
+    initialPage: String = "MAIN",
+) {
+    var pageName by rememberSaveable { mutableStateOf(initialPage) }
+    val page = Page.valueOf(pageName)
+    BackHandler(enabled = page != Page.MAIN) { pageName = Page.MAIN.name }
+
+    AnimatedContent(
+        targetState = page,
+        transitionSpec = {
+            val dir = if (targetState != Page.MAIN) 1 else -1
+            (slideInHorizontally(tween(260)) { it * dir / 4 } + fadeIn(tween(260))) togetherWith
+                (slideOutHorizontally(tween(260)) { -it * dir / 4 } + fadeOut(tween(160)))
+        },
+        label = "settings",
+    ) { p ->
+        PageScaffold(
+            title = p.title,
+            onBack = { if (p == Page.MAIN) onBack() else pageName = Page.MAIN.name },
+        ) {
+            when (p) {
+                Page.MAIN -> {
+                    item { AppHeader(versionName, isDefaultApp) { pageName = Page.ABOUT.name } }
+                    if (!isDefaultApp) {
+                        item {
+                            Group {
+                                NavRow(Icons.AutoMirrored.Filled.Message, Color(0xFFE53935),
+                                    "Legyen alapértelmezett üzenetküldő",
+                                    "SMS fogadásához és küldéséhez szükséges", onClick = onRequestDefault)
+                            }
+                        }
+                    }
+                    item {
+                        Group {
+                            NavRow(Icons.Filled.Palette, Purple, "Megjelenés",
+                                "${THEME_LABELS[settings.themeMode.ordinal]} téma · ${settings.accent.label}") {
+                                pageName = Page.APPEARANCE.name
+                            }
+                            Divider()
+                            NavRow(Icons.AutoMirrored.Filled.Message, Blue, "Üzenetek",
+                                "Buborék: ${settings.bubbleSize.label.lowercase()}" +
+                                    if (settings.deliveryReports) " · kézbesítési jelentés" else "") {
+                                pageName = Page.MESSAGES.name
+                            }
+                            Divider()
+                            NavRow(Icons.Filled.Notifications, Red, "Értesítések",
+                                if (settings.notificationPreview) "Előnézet megjelenítve" else "Előnézet elrejtve") {
+                                pageName = Page.NOTIFICATIONS.name
+                            }
+                        }
+                    }
+                    item {
+                        Group {
+                            NavRow(Icons.Filled.Info, Gray, "Névjegy", "Zs Message $versionName") { pageName = Page.ABOUT.name }
+                        }
+                    }
+                }
+
+                Page.APPEARANCE -> {
+                    section("Téma")
+                    item {
+                        Group(padding = PaddingValues(14.dp)) {
+                            ThemePicker(settings.themeMode) { m -> onChange { it.copy(themeMode = m) } }
+                        }
+                    }
+                    section("Színséma")
+                    item {
+                        Group(padding = PaddingValues(vertical = 14.dp, horizontal = 8.dp)) {
+                            AccentPicker(settings.accent) { a -> onChange { it.copy(accent = a) } }
+                        }
+                    }
+                    radioSection("Kép nélküli névjegyek", AVATAR_LABELS, settings.avatarStyle.ordinal) { i ->
+                        val style = AvatarStyle.entries[i]
+                        if (style == AvatarStyle.CUSTOM && settings.customAvatarPath == null) onPickDefaultAvatar()
+                        else onChange { it.copy(avatarStyle = style) }
+                    }
+                    item {
+                        Group {
+                            NavRow(Icons.Filled.Palette, Gray, "Saját kép kiválasztása",
+                                if (settings.customAvatarPath != null) "Kép beállítva – koppints a cseréhez"
+                                else "Galériából, kép nélküli névjegyekhez", onClick = onPickDefaultAvatar)
+                        }
+                    }
+                    section("Teljesítmény")
+                    item {
+                        Group {
+                            SwitchRow("Folyamatos görgetés (120 Hz)",
+                                "A kijelző legmagasabb frissítési gyakoriságát használja",
+                                settings.highRefreshRate) { v -> onChange { it.copy(highRefreshRate = v) } }
+                        }
+                    }
+                }
+
+                Page.MESSAGES -> {
+                    radioSection("Szövegméret a buborékokban", BubbleSize.entries.map { it.label }, settings.bubbleSize.ordinal) { i ->
+                        onChange { it.copy(bubbleSize = BubbleSize.entries[i]) }
+                    }
+                    section("Küldés")
+                    item {
+                        Group {
+                            SwitchRow("Küldés Enter billentyűvel", "Új sor helyett elküldi az üzenetet",
+                                settings.enterToSend) { v -> onChange { it.copy(enterToSend = v) } }
+                            Divider()
+                            SwitchRow("Kézbesítési jelentés", "Jelzi, ha az üzenet megérkezett (szolgáltatófüggő)",
+                                settings.deliveryReports) { v -> onChange { it.copy(deliveryReports = v) } }
+                        }
+                    }
+                    section("Beszélgetéslista")
+                    item {
+                        Group {
+                            SwitchRow("Elhúzás híváshoz és törléshez", "Jobbra húzva hív, balra húzva töröl",
+                                settings.swipeActions) { v -> onChange { it.copy(swipeActions = v) } }
+                        }
+                    }
+                }
+
+                Page.NOTIFICATIONS -> {
+                    item {
+                        Group {
+                            SwitchRow("Üzenet előnézete", "Az értesítésben látszik a feladó és a szöveg",
+                                settings.notificationPreview) { v -> onChange { it.copy(notificationPreview = v) } }
+                            Divider()
+                            NavRow(Icons.Filled.Notifications, Gray, "Hang, rezgés, felugró ablak",
+                                "Rendszer értesítési beállításai", onClick = onOpenNotificationSettings)
+                        }
+                    }
+                }
+
+                Page.ABOUT -> {
+                    item { AppHeader(versionName, isDefaultApp) {} }
+                    item {
+                        Group {
+                            InfoRow("Verzió", versionName)
+                            Divider()
+                            InfoRow("Forráskód", "github.com/szsolt76/zs-message")
+                            Divider()
+                            InfoRow("Testvér app", "Zs Phone")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------- építőelemek ----------
+
+@Composable
+private fun PageScaffold(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(bottom = 32.dp + LocalNavOverlay.current),
+    ) {
+        item {
+            IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 4.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Vissza", tint = MaterialTheme.colorScheme.onBackground)
+            }
+        }
+        item {
+            Text(
+                title,
+                fontSize = 32.sp,
+                lineHeight = 38.sp,
+                fontWeight = FontWeight.Light,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 48.dp, bottom = 24.dp),
+            )
+        }
+        content()
+    }
+}
+
+private fun LazyListScope.section(title: String) {
+    item {
+        Text(
+            title,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 28.dp, top = 20.dp, bottom = 8.dp),
+        )
+    }
+}
+
+private fun LazyListScope.radioSection(title: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    section(title)
+    item {
+        Group {
+            options.forEachIndexed { i, label ->
+                if (i > 0) Divider()
+                RadioRow(label, i == selected) { onSelect(i) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Group(padding: PaddingValues = PaddingValues(0.dp), content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .fillMaxWidth()
+            .clip(OneUi.CardShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(padding)
+    ) { content() }
+}
+
+@Composable
+private fun Divider() {
+    Box(
+        Modifier
+            .padding(horizontal = 20.dp)
+            .fillMaxWidth()
+            .height(0.7.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant)
+    )
+}
+
+@Composable
+private fun AppHeader(versionName: String, isDefault: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .fillMaxWidth()
+            .clip(OneUi.CardShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onClick)
+            .padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFF2C8CF4)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.AutoMirrored.Filled.Message, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Zs Message", fontSize = 20.sp, fontWeight = FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface)
+            Text("Verzió $versionName", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (isDefault) "● Alapértelmezett üzenetküldő" else "● Nem alapértelmezett",
+                fontSize = 12.sp,
+                color = if (isDefault) OneUi.CallGreen else Color(0xFFE53935),
+            )
+        }
+    }
+}
+
+/** Színes, lekerekített négyzetes ikon + cím + aktuális érték + nyíl. */
+@Composable
+private fun NavRow(icon: ImageVector, color: Color, title: String, value: String?, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(color),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+            if (value != null) {
+                Text(value, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label, fontSize = 17.sp, modifier = Modifier.weight(1f),
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Light,
+        )
+        Box(
+            Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .then(
+                    if (selected) Modifier.background(MaterialTheme.colorScheme.primary)
+                    else Modifier.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f), CircleShape)
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!checked) }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+            if (subtitle != null) Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = Color.White,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun StatusRow(title: String, ok: Boolean, okText: String, badText: String, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(enabled = !ok, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 15.dp)
+    ) {
+        Text(title, fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+        Text(if (ok) okText else badText, fontSize = 13.sp,
+            color = if (ok) OneUi.CallGreen else Color(0xFFE53935))
+    }
+}
+
+@Composable
+private fun InfoRow(title: String, value: String) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(value, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Téma-választó kis telefon-előnézetekkel (Rendszer / Világos / Sötét). */
+@Composable
+private fun ThemePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        ThemeMode.entries.forEachIndexed { i, mode ->
+            val active = mode == selected
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable { onSelect(mode) }
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .size(width = 78.dp, height = 120.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(
+                            if (active) 2.5.dp else 1.dp,
+                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(16.dp),
+                        )
+                ) {
+                    when (mode) {
+                        ThemeMode.LIGHT -> MiniPhone(light = true, Modifier.fillMaxSize())
+                        ThemeMode.DARK -> MiniPhone(light = false, Modifier.fillMaxSize())
+                        ThemeMode.SYSTEM -> Row(Modifier.fillMaxSize()) {
+                            MiniPhone(light = true, Modifier.weight(1f).fillMaxSize())
+                            MiniPhone(light = false, Modifier.weight(1f).fillMaxSize())
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    THEME_LABELS[i], fontSize = 14.sp,
+                    fontWeight = if (active) FontWeight.Normal else FontWeight.Light,
+                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniPhone(light: Boolean, modifier: Modifier) {
+    val bg = if (light) Color(0xFFF6F6F6) else Color(0xFF000000)
+    val card = if (light) Color.White else Color(0xFF252525)
+    val line = if (light) Color(0xFFDADADA) else Color(0xFF3A3A3A)
+    Column(modifier.background(bg).padding(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.fillMaxWidth(0.6f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(line))
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(card).padding(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            repeat(3) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(line))
+                    Spacer(Modifier.width(3.dp))
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(line))
+                }
+            }
+        }
+        Box(Modifier.size(12.dp).clip(CircleShape).background(OneUi.CallGreen).align(Alignment.CenterHorizontally))
+    }
+}
+
+/** Színséma-választó: színes körök, a kiválasztottnál gyűrű és pipa. */
+@Composable
+private fun AccentPicker(selected: AccentColor, onSelect: (AccentColor) -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.red < 0.5f
+    val options = AccentColor.entries.filter {
+        it != AccentColor.DYNAMIC || android.os.Build.VERSION.SDK_INT >= 31
+    }
+    Column {
+        options.chunked(4).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { a ->
+                    val active = a == selected
+                    val color = if (a == AccentColor.DYNAMIC) MaterialTheme.colorScheme.primary
+                    else Color(if (dark) a.dark else a.light)
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelect(a) }
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .then(
+                                    if (active) Modifier.border(2.5.dp, color, CircleShape).padding(5.dp)
+                                    else Modifier.padding(5.dp)
+                                )
+                                .clip(CircleShape)
+                                .background(
+                                    if (a == AccentColor.DYNAMIC)
+                                        androidx.compose.ui.graphics.Brush.sweepGradient(
+                                            listOf(Color(0xFF0A7CFF), Color(0xFF7C5CFF), Color(0xFFE0457B), Color(0xFFE86F00), Color(0xFF15965A), Color(0xFF0A7CFF))
+                                        )
+                                    else androidx.compose.ui.graphics.SolidColor(color)
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (active) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            a.label, fontSize = 12.sp,
+                            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
