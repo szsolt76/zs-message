@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material3.Icon
@@ -85,6 +86,11 @@ fun NewMessageScreen(
                 value = query,
                 onValueChange = { query = it },
                 placeholder = { Text("Címzett: név vagy telefonszám", maxLines = 1) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Outlined.Close, "Törlés")
+                    }
+                },
                 singleLine = true,
                 shape = OneUi.CardShape,
                 keyboardOptions = KeyboardOptions(

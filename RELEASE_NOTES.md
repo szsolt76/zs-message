@@ -1,3 +1,7 @@
+# Zs Message 1.0.1
+
+- **Gyorstörlés (X)** az Új üzenet „Címzett” mezőjében is (a beszélgetés-keresőben már volt)
+
 # Zs Message 1.0 🎉
 
 Az első teljes kiadás: Samsung One UI-stílusú SMS- és MMS-alkalmazás, a Zs Phone testvére.
