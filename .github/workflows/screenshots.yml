@@ -25,9 +25,11 @@ jobs:
           ./gradlew --no-daemon recordPaparazziDebug
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: screenshots
           path: app/src/test/snapshots/images/*.png
+          retention-days: 1
       # A képek a "screenshots" ágra is felkerülnek (README-ben megjeleníthetők)
       - name: Publish to screenshots branch
         run: |
