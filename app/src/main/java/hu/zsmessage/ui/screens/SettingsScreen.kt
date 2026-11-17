@@ -42,6 +42,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -631,11 +633,63 @@ private fun BlurSlider(value: Int, onValue: (Int) -> Unit) {
                 ) { Text("Üveg", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface) }
             }
         }
-        Slider(
+        Spacer(Modifier.height(6.dp))
+        OneUiSlider(
             value = local,
             onValueChange = { local = it },
             onValueChangeFinished = { onValue(local.toInt()) },
             valueRange = 0f..100f,
         )
+        Row(Modifier.fillMaxWidth()) {
+            Text("Áttetsző", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text("Homályos", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
+}
+
+/** One UI-stílusú csúszka: vékony, lekerekített sáv kiemelőszínnel, fehér, enyhén árnyékolt fogantyú. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun OneUiSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val inactive = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f)
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        valueRange = valueRange,
+        thumb = {
+            Box(
+                Modifier
+                    .size(26.dp)
+                    .shadow(3.dp, CircleShape)
+                    .background(Color.White, CircleShape)
+                    .border(0.5.dp, Color.Black.copy(alpha = 0.08f), CircleShape)
+            )
+        },
+        track = { state ->
+            val fraction = ((state.value - state.valueRange.start) /
+                (state.valueRange.endInclusive - state.valueRange.start)).coerceIn(0f, 1f)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(inactive)
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(fraction)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(primary)
+                )
+            }
+        },
+    )
 }

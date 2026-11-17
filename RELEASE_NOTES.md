@@ -1,3 +1,7 @@
+# Zs Message 1.2.1
+
+- **One UI-stílusú csúszka** a homályosság beállításához
+
 # Zs Message 1.2.0
 
 - **Homályosság mértéke** csúszkával, élő előnézettel (Beállítások → Megjelenés → Üveg-hatás)
