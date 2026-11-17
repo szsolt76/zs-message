@@ -50,6 +50,8 @@ data class AppSettings(
     val composeButton: ComposeButtonStyle = ComposeButtonStyle.DEFAULT,
     /** Üveg (Liquid Glass) beviteli sáv és gombok a beszélgetésben. */
     val glassInput: Boolean = false,
+    /** Üveg-elmosás erőssége 0–100. */
+    val glassBlur: Int = 60,
 )
 
 /** SharedPreferences-alapú beállítástároló, StateFlow-val a felület felé. */
@@ -75,6 +77,7 @@ object SettingsStore {
             highRefreshRate = p.getBoolean("high_refresh", true),
             composeButton = p.enum("compose_btn", ComposeButtonStyle.DEFAULT),
             glassInput = p.getBoolean("glass_input", false),
+            glassBlur = p.getInt("glass_blur", 60),
         )
     }
 
@@ -95,6 +98,7 @@ object SettingsStore {
             ?.putBoolean("high_refresh", s.highRefreshRate)
             ?.putString("compose_btn", s.composeButton.name)
             ?.putBoolean("glass_input", s.glassInput)
+            ?.putInt("glass_blur", s.glassBlur)
             ?.apply()
     }
 

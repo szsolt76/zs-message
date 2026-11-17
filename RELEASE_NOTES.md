@@ -1,3 +1,7 @@
+# Zs Message 1.2.0
+
+- **Homályosság mértéke** csúszkával, élő előnézettel (Beállítások → Megjelenés → Üveg-hatás)
+
 # Zs Message 1.1.2
 
 - **Erősebb, homályos (matt) üveghatás**: az írómező, a gombok és az Új üzenet gomb mögött a tartalom jobban elmosódik

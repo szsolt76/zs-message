@@ -42,6 +42,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import dev.chrisbanes.haze.hazeSource
+import hu.zsmessage.ui.glass
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -181,6 +186,8 @@ fun SettingsScreen(
                     section("Üveg-hatás (Liquid Glass)")
                     item {
                         Group {
+                            BlurSlider(settings.glassBlur) { v -> onChange { it.copy(glassBlur = v) } }
+                            Divider()
                             SwitchRow("Üveg beviteli sáv és gombok", "Áttetsző írómező, csatolás- és küldés-gomb fényes peremmel",
                                 settings.glassInput) { v -> onChange { it.copy(glassInput = v) } }
                         }
@@ -584,5 +591,51 @@ private fun AccentPicker(selected: AccentColor, onSelect: (AccentColor) -> Unit)
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+/** A homályosság erőssége csúszkával, élő üveg-előnézettel. */
+@Composable
+private fun BlurSlider(value: Int, onValue: (Int) -> Unit) {
+    var local by remember(value) { mutableStateOf(value.toFloat()) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Homályosság mértéke", fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text("${local.toInt()}%", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+        }
+        Spacer(Modifier.height(10.dp))
+        // élő előnézet: csíkos „tartalom” fölött egy üveg pirula
+        val haze = remember { dev.chrisbanes.haze.HazeState() }
+        Box(
+            Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(18.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                Modifier.matchParentSize().background(MaterialTheme.colorScheme.surfaceVariant)
+                    .hazeSource(haze)
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                listOf("Anya · Hazaérsz vacsorára?", "Bence · Holnap 9-kor!", "Zsuzsa · Hívj vissza légyszi").forEachIndexed { i, t ->
+                    Text(t, fontSize = 15.sp, color = listOf(Color(0xFF2C8CF4), Color(0xFFE0457B), Color(0xFF15965A))[i])
+                }
+            }
+            CompositionLocalProvider(
+                hu.zsmessage.ui.LocalHazeState provides haze,
+                hu.zsmessage.ui.LocalGlassBlur provides local / 100f,
+            ) {
+                Box(
+                    Modifier.size(width = 170.dp, height = 46.dp)
+                        .glass(CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Text("Üveg", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface) }
+            }
+        }
+        Slider(
+            value = local,
+            onValueChange = { local = it },
+            onValueChangeFinished = { onValue(local.toInt()) },
+            valueRange = 0f..100f,
+        )
     }
 }

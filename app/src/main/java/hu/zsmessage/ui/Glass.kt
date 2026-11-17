@@ -17,6 +17,9 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 
+/** Üveg-elmosás erőssége 0–1 (beállításból). */
+val LocalGlassBlur = staticCompositionLocalOf { 0.6f }
+
 /** A lebegő üvegelemek ebből a HazeState-ből mossák el a mögöttük lévő tartalmat. */
 val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 
@@ -32,7 +35,9 @@ fun Modifier.glass(shape: Shape, blur: Boolean = true, strength: Float = 1f): Mo
     val dark = isDarkSurface()
     val fill = Color.White.copy(alpha = (if (dark) 0.10f else 0.42f) * strength)
     // elmosott háttérnél erősebb, „matt” színezés, hogy a mögötte lévő szöveg ne zavarjon
-    val blurTint = (if (dark) Color(0xFF1C1C1E).copy(alpha = 0.55f) else Color.White.copy(alpha = 0.60f))
+    val level = LocalGlassBlur.current.coerceIn(0f, 1f)
+    val blurTint = if (dark) Color(0xFF1C1C1E).copy(alpha = 0.20f + 0.50f * level)
+    else Color.White.copy(alpha = 0.25f + 0.50f * level)
     val haze = LocalHazeState.current
     var m = this.clip(shape)
     m = if (blur && haze != null) {
@@ -41,7 +46,7 @@ fun Modifier.glass(shape: Shape, blur: Boolean = true, strength: Float = 1f): Mo
             style = HazeStyle(
                 backgroundColor = MaterialTheme.colorScheme.background,
                 tints = listOf(HazeTint(blurTint)),
-                blurRadius = 34.dp,
+                blurRadius = (4f + 46f * level).dp,
                 noiseFactor = 0f,
             ),
         )
