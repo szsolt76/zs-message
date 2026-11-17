@@ -82,6 +82,8 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import hu.zsmessage.sms.Message
 import hu.zsmessage.ui.Avatar
+import hu.zsmessage.ui.glass
+import hu.zsmessage.ui.glassRim
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -135,6 +137,7 @@ fun ThreadScreen(
     initialDraft: String = "",
     attachments: List<String> = emptyList(),
     initialSelection: Set<String> = emptySet(),
+    glass: Boolean = false,
     onBack: () -> Unit,
     onCall: (() -> Unit)?,
     onSend: (String) -> Unit,
@@ -338,8 +341,16 @@ fun ThreadScreen(
                     draft = TextFieldValue("")
                 }
             }
-            IconButton(onClick = onAddAttachment, modifier = Modifier.padding(bottom = 4.dp)) {
-                Icon(Icons.Outlined.AddPhotoAlternate, "Kép csatolása", tint = MaterialTheme.colorScheme.primary)
+            if (glass) {
+                Box(
+                    Modifier.padding(start = 4.dp, end = 6.dp, bottom = 2.dp).size(48.dp)
+                        .glass(CircleShape, blur = false).clickable(onClick = onAddAttachment),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Outlined.AddPhotoAlternate, "Kép csatolása", tint = MaterialTheme.colorScheme.primary) }
+            } else {
+                IconButton(onClick = onAddAttachment, modifier = Modifier.padding(bottom = 4.dp)) {
+                    Icon(Icons.Outlined.AddPhotoAlternate, "Kép csatolása", tint = MaterialTheme.colorScheme.primary)
+                }
             }
             TextField(
                 value = draft,
@@ -354,19 +365,27 @@ fun ThreadScreen(
                 keyboardActions = KeyboardActions(onSend = { send() }),
                 singleLine = false,
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.surface,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-                modifier = Modifier.weight(1f).onFocusChanged { inputFocused = it.isFocused },
+                modifier = Modifier.weight(1f)
+                    .then(if (glass) Modifier.glass(RoundedCornerShape(26.dp), blur = false) else Modifier)
+                    .onFocusChanged { inputFocused = it.isFocused },
             )
             Spacer(Modifier.width(8.dp))
             Box(
                 Modifier
                     .size(52.dp)
-                    .clip(CircleShape)
-                    .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                    .then(
+                        when {
+                            glass && canSend -> Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary).glassRim(CircleShape)
+                            glass -> Modifier.glass(CircleShape, blur = false)
+                            else -> Modifier.clip(CircleShape)
+                                .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                        }
+                    )
                     .then(if (canSend) Modifier.clickable { send() } else Modifier),
                 contentAlignment = Alignment.Center,
             ) {

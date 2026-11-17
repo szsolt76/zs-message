@@ -178,6 +178,13 @@ fun SettingsScreen(
                     radioSection("Új üzenet gomb", ComposeButtonStyle.entries.map { it.label }, settings.composeButton.ordinal) { i ->
                         onChange { it.copy(composeButton = ComposeButtonStyle.entries[i]) }
                     }
+                    section("Üveg-hatás (Liquid Glass)")
+                    item {
+                        Group {
+                            SwitchRow("Üveg beviteli sáv és gombok", "Áttetsző írómező, csatolás- és küldés-gomb fényes peremmel",
+                                settings.glassInput) { v -> onChange { it.copy(glassInput = v) } }
+                        }
+                    }
                     section("Teljesítmény")
                     item {
                         Group {

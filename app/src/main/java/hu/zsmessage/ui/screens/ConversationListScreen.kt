@@ -56,6 +56,11 @@ import hu.zsmessage.data.ComposeButtonStyle
 import hu.zsmessage.data.foldText
 import hu.zsmessage.data.numberKey
 import hu.zsmessage.ui.Avatar
+import hu.zsmessage.ui.LocalHazeState
+import hu.zsmessage.ui.glass
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.runtime.CompositionLocalProvider
 import hu.zsmessage.ui.LargeTitle
 import hu.zsmessage.ui.RowDivider
 import hu.zsmessage.ui.SwipeActions
@@ -126,8 +131,12 @@ fun ConversationListScreen(
         }
     }
 
+    val hazeState = remember { HazeState() }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 110.dp)) {
+        LazyColumn(
+            Modifier.fillMaxSize().hazeSource(hazeState),
+            contentPadding = PaddingValues(bottom = 110.dp),
+        ) {
             item {
                 Box(Modifier.fillMaxWidth().height(48.dp)) {
                     Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) {
@@ -218,9 +227,11 @@ fun ConversationListScreen(
             }
         }
 
+        CompositionLocalProvider(LocalHazeState provides hazeState) {
         ComposeButton(composeStyle, onCompose, Modifier.align(
             if (composeStyle == ComposeButtonStyle.DEFAULT) Alignment.BottomEnd else Alignment.BottomCenter
         ))
+        }
     }
 
     confirmDelete?.let { c ->
@@ -322,6 +333,22 @@ private fun ComposeButton(style: ComposeButtonStyle, onClick: () -> Unit, modifi
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Filled.Edit, "Új üzenet", tint = Color.White, modifier = Modifier.size(26.dp)) }
+        return
+    }
+    if (style == ComposeButtonStyle.GLASS) {
+        // Üveg (Liquid Glass): a lista elmosva látszik mögötte, ikon + szöveg kiemelőszínnel
+        Row(
+            modifier
+                .padding(bottom = 16.dp)
+                .glass(CircleShape)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 24.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Edit, "Új üzenet", tint = primary, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Új üzenet", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Normal)
+        }
         return
     }
     val colored = style == ComposeButtonStyle.FLOAT_ICON_COLOR || style == ComposeButtonStyle.FLOAT_ICON_TEXT_COLOR

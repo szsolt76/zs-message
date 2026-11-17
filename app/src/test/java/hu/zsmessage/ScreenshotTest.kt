@@ -127,6 +127,24 @@ class ScreenshotTest {
         }
     }
 
+    @Test fun conversations_glass_dark() = paparazzi.snapshot {
+        ZsPhoneTheme(dark = true) {
+            ConversationListScreen(conversations, true, {}, {}, {}, {}, {}, {}, {},
+                composeStyle = hu.zsmessage.data.ComposeButtonStyle.GLASS)
+        }
+    }
+
+    @Test fun thread_glass() = paparazzi.snapshot {
+        ZsPhoneTheme {
+            ThreadScreen(
+                title = "Anya", address = "+36 30 123 4567", photoUri = null, messages = thread,
+                bubbleTextSp = 16, enterToSend = false, showDelivery = true, glass = true,
+                initialDraft = "Rendben, ott leszek",
+                onBack = {}, onCall = {}, onSend = {}, onCopy = {}, onForward = {}, onDelete = {}, onRetry = {},
+            )
+        }
+    }
+
     @Test fun new_message() = paparazzi.snapshot {
         ZsPhoneTheme { NewMessageScreen(contacts, onBack = {}, onPick = {}) }
     }

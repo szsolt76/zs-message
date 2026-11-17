@@ -375,6 +375,7 @@ private fun ThreadRoute(
         enterToSend = settings.enterToSend,
         showDelivery = settings.deliveryReports,
         initialDraft = r.draft,
+        glass = settings.glassInput,
         attachments = attachments.map { it.toString() },
         onBack = onBack,
         onCall = if (address.isNotBlank()) ({ dial(context, address) }) else null,

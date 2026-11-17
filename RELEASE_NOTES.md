@@ -1,3 +1,10 @@
+# Zs Message 1.1.0 – Üveg (Liquid Glass) stílus
+
+- **Új üzenet gomb: „Üveg (Liquid Glass)”** stílus – lebegő üveggomb, mögötte a lista valódi elmosással (Android 12+)
+  (Beállítások → Megjelenés → Új üzenet gomb)
+- **Üveg beviteli sáv és gombok** a beszélgetésben: áttetsző írómező, csatolás- és küldés-gomb fényes peremmel
+  (Beállítások → Megjelenés → Üveg-hatás)
+
 # Zs Message 1.0.1
 
 - **Gyorstörlés (X)** az Új üzenet „Címzett” mezőjében is (a beszélgetés-keresőben már volt)

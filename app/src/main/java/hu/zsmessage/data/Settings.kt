@@ -30,6 +30,7 @@ enum class ComposeButtonStyle(val label: String) {
     FLOAT_ICON_TEXT("Lebegő ikon és szöveg"),
     FLOAT_ICON_COLOR("Lebegő ikon, színes"),
     FLOAT_ICON_TEXT_COLOR("Lebegő ikon és szöveg, színes"),
+    GLASS("Üveg (Liquid Glass)"),
 }
 
 /** Buborékok mérete / betűmérete. */
@@ -47,6 +48,8 @@ data class AppSettings(
     val deliveryReports: Boolean = false,
     val highRefreshRate: Boolean = true,
     val composeButton: ComposeButtonStyle = ComposeButtonStyle.DEFAULT,
+    /** Üveg (Liquid Glass) beviteli sáv és gombok a beszélgetésben. */
+    val glassInput: Boolean = false,
 )
 
 /** SharedPreferences-alapú beállítástároló, StateFlow-val a felület felé. */
@@ -71,6 +74,7 @@ object SettingsStore {
             deliveryReports = p.getBoolean("delivery", false),
             highRefreshRate = p.getBoolean("high_refresh", true),
             composeButton = p.enum("compose_btn", ComposeButtonStyle.DEFAULT),
+            glassInput = p.getBoolean("glass_input", false),
         )
     }
 
@@ -90,6 +94,7 @@ object SettingsStore {
             ?.putBoolean("delivery", s.deliveryReports)
             ?.putBoolean("high_refresh", s.highRefreshRate)
             ?.putString("compose_btn", s.composeButton.name)
+            ?.putBoolean("glass_input", s.glassInput)
             ?.apply()
     }
 
