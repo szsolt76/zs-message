@@ -82,6 +82,13 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import hu.zsmessage.sms.Message
 import hu.zsmessage.ui.Avatar
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import hu.zsmessage.ui.LocalHazeState
 import hu.zsmessage.ui.glass
 import hu.zsmessage.ui.glassRim
 import java.text.SimpleDateFormat
@@ -226,12 +233,16 @@ fun ThreadScreen(
             }
         }
 
-        // ---- üzenetek ----
+        // ---- üzenetek: a beviteli sáv FÖLÖTTÜK lebeg, így üveg módban mögötte is az (elmosott) üzenetek látszanak ----
+        val hazeState = remember { HazeState() }
+        var bottomBarPx by remember { mutableIntStateOf(0) }
+        val bottomBarDp = with(LocalDensity.current) { bottomBarPx.toDp() }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
             reverseLayout = true,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp + bottomBarDp),
         ) {
             items(rows, key = { r ->
                 when (r) {
@@ -266,6 +277,14 @@ fun ThreadScreen(
             }
         }
 
+        CompositionLocalProvider(LocalHazeState provides hazeState) {
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .onSizeChanged { bottomBarPx = it.height }
+                .then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background)),
+        ) {
         // ---- csatolt képek előnézete ----
         if (attachments.isNotEmpty()) {
             LazyRow(
@@ -295,7 +314,8 @@ fun ThreadScreen(
             val sel = draft.selection
             val hasText = draft.text.isNotEmpty()
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                    .then(if (glass) Modifier.glass(RoundedCornerShape(18.dp)).padding(horizontal = 4.dp) else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -344,7 +364,7 @@ fun ThreadScreen(
             if (glass) {
                 Box(
                     Modifier.padding(start = 4.dp, end = 6.dp, bottom = 2.dp).size(48.dp)
-                        .glass(CircleShape, blur = false).clickable(onClick = onAddAttachment),
+                        .glass(CircleShape).clickable(onClick = onAddAttachment),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Outlined.AddPhotoAlternate, "Kép csatolása", tint = MaterialTheme.colorScheme.primary) }
             } else {
@@ -371,7 +391,7 @@ fun ThreadScreen(
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
                 modifier = Modifier.weight(1f)
-                    .then(if (glass) Modifier.glass(RoundedCornerShape(26.dp), blur = false) else Modifier)
+                    .then(if (glass) Modifier.glass(RoundedCornerShape(26.dp)) else Modifier)
                     .onFocusChanged { inputFocused = it.isFocused },
             )
             Spacer(Modifier.width(8.dp))
@@ -381,7 +401,7 @@ fun ThreadScreen(
                     .then(
                         when {
                             glass && canSend -> Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary).glassRim(CircleShape)
-                            glass -> Modifier.glass(CircleShape, blur = false)
+                            glass -> Modifier.glass(CircleShape)
                             else -> Modifier.clip(CircleShape)
                                 .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                         }
@@ -395,6 +415,9 @@ fun ThreadScreen(
                     modifier = Modifier.size(22.dp),
                 )
             }
+        }
+        }
+        }
         }
     }
 

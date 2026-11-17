@@ -1,3 +1,8 @@
+# Zs Message 1.1.1
+
+- **Üveg beviteli sáv valóban átlátszó**: az írómező és a gombok a beszélgetés fölött lebegnek, mögöttük és köztük
+  az elmosott üzenetek látszanak (nincs fekete sáv); a lista a sáv alá is görgethető, az utolsó üzenet a sáv fölött marad
+
 # Zs Message 1.1.0 – Üveg (Liquid Glass) stílus
 
 - **Új üzenet gomb: „Üveg (Liquid Glass)”** stílus – lebegő üveggomb, mögötte a lista valódi elmosással (Android 12+)
