@@ -1,3 +1,7 @@
+# Zs Message 1.1.2
+
+- **Erősebb, homályos (matt) üveghatás**: az írómező, a gombok és az Új üzenet gomb mögött a tartalom jobban elmosódik
+
 # Zs Message 1.1.1
 
 - **Üveg beviteli sáv valóban átlátszó**: az írómező és a gombok a beszélgetés fölött lebegnek, mögöttük és köztük

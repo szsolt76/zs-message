@@ -31,6 +31,8 @@ fun isDarkSurface(): Boolean = MaterialTheme.colorScheme.background.luminance() 
 fun Modifier.glass(shape: Shape, blur: Boolean = true, strength: Float = 1f): Modifier {
     val dark = isDarkSurface()
     val fill = Color.White.copy(alpha = (if (dark) 0.10f else 0.42f) * strength)
+    // elmosott háttérnél erősebb, „matt” színezés, hogy a mögötte lévő szöveg ne zavarjon
+    val blurTint = (if (dark) Color(0xFF1C1C1E).copy(alpha = 0.55f) else Color.White.copy(alpha = 0.60f))
     val haze = LocalHazeState.current
     var m = this.clip(shape)
     m = if (blur && haze != null) {
@@ -38,8 +40,8 @@ fun Modifier.glass(shape: Shape, blur: Boolean = true, strength: Float = 1f): Mo
             state = haze,
             style = HazeStyle(
                 backgroundColor = MaterialTheme.colorScheme.background,
-                tints = listOf(HazeTint(fill)),
-                blurRadius = 26.dp,
+                tints = listOf(HazeTint(blurTint)),
+                blurRadius = 34.dp,
                 noiseFactor = 0f,
             ),
         )
