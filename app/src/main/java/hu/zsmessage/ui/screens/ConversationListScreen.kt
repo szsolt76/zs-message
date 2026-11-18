@@ -354,7 +354,7 @@ private fun ComposeButton(style: ComposeButtonStyle, onClick: () -> Unit, modifi
     val colored = style == ComposeButtonStyle.FLOAT_ICON_COLOR || style == ComposeButtonStyle.FLOAT_ICON_TEXT_COLOR
     val withText = style == ComposeButtonStyle.FLOAT_ICON_TEXT || style == ComposeButtonStyle.FLOAT_ICON_TEXT_COLOR
     val fg = if (colored) Color.White else primary
-    // Lebegő, áttetsző „pirula” (a Zs Phone lebegő sávjának mintájára)
+    // Lebegő, áttetsző „pirula” (a FlowPhone lebegő sávjának mintájára)
     Box(
         modifier
             .padding(bottom = 16.dp)

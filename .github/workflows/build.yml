@@ -41,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: zs-message-debug
+          name: flowmessage-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 1
 
@@ -51,14 +51,14 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          cp app/build/outputs/apk/release/app-release.apk "zs-message-v$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "flowmessage-v$VERSION.apk"
 
       - name: Publish GitHub Release
         if: env.DO_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          name: Zs Message v${{ env.VERSION }}
+          name: FlowMessage v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           body_path: RELEASE_NOTES.md
-          files: zs-message-v${{ env.VERSION }}.apk
+          files: flowmessage-v${{ env.VERSION }}.apk

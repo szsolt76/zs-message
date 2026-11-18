@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ZsMessage"
+rootProject.name = "FlowMessage"
 include(":app")

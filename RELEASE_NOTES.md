@@ -1,3 +1,8 @@
+# FlowMessage 1.3.0
+
+- **Új név: FlowMessage** (korábban Zs Message). A csomagnév és az aláírókulcs nem változott, így a meglévő telepítésre frissíthető.
+- **Gyorsfunkciók az ikonon**: az app ikonját hosszan nyomva névjegyek jelennek meg (legfeljebb 4), koppintásra azonnal megnyílik velük a beszélgetés. Beállítások → Gyorsfunkciók az ikonon.
+
 # Zs Message 1.2.1
 
 - **One UI-stílusú csúszka** a homályosság beállításához

@@ -73,12 +73,17 @@ import hu.zsmessage.data.BubbleSize
 import hu.zsmessage.data.ComposeButtonStyle
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.runtime.collectAsState
+import hu.zsmessage.data.QuickShortcuts
+import hu.zsmessage.data.ShortcutAction
 
 private enum class Page(val title: String) {
     MAIN("Beállítások"),
     APPEARANCE("Megjelenés"),
     MESSAGES("Üzenetek"),
     NOTIFICATIONS("Értesítések"),
+    SHORTCUTS("Gyorsfunkciók az ikonon"),
     ABOUT("Névjegy"),
 }
 
@@ -104,6 +109,7 @@ fun SettingsScreen(
 ) {
     var pageName by rememberSaveable { mutableStateOf(initialPage) }
     val page = Page.valueOf(pageName)
+    val shortcuts by QuickShortcuts.state.collectAsState()
     BackHandler(enabled = page != Page.MAIN) { pageName = Page.MAIN.name }
 
     AnimatedContent(
@@ -148,11 +154,16 @@ fun SettingsScreen(
                                 if (settings.notificationPreview) "Előnézet megjelenítve" else "Előnézet elrejtve") {
                                 pageName = Page.NOTIFICATIONS.name
                             }
+                            Divider()
+                            NavRow(Icons.Filled.TouchApp, Color(0xFF21B45B), "Gyorsfunkciók az ikonon",
+                                if (shortcuts.isEmpty()) "Nincs beállítva" else shortcuts.joinToString(", ") { it.name }) {
+                                pageName = Page.SHORTCUTS.name
+                            }
                         }
                     }
                     item {
                         Group {
-                            NavRow(Icons.Filled.Info, Gray, "Névjegy", "Zs Message $versionName") { pageName = Page.ABOUT.name }
+                            NavRow(Icons.Filled.Info, Gray, "Névjegy", "FlowMessage $versionName") { pageName = Page.ABOUT.name }
                         }
                     }
                 }
@@ -239,6 +250,10 @@ fun SettingsScreen(
                     }
                 }
 
+                Page.SHORTCUTS -> {
+                    item { QuickShortcutsSettings(listOf(ShortcutAction.MESSAGE)) }
+                }
+
                 Page.ABOUT -> {
                     item { AppHeader(versionName, isDefaultApp) {} }
                     item {
@@ -247,7 +262,7 @@ fun SettingsScreen(
                             Divider()
                             InfoRow("Forráskód", "github.com/szsolt76/zs-message")
                             Divider()
-                            InfoRow("Testvér app", "Zs Phone")
+                            InfoRow("Testvér app", "FlowPhone")
                         }
                     }
                 }
@@ -353,7 +368,7 @@ private fun AppHeader(versionName: String, isDefault: Boolean, onClick: () -> Un
         ) { Icon(Icons.AutoMirrored.Filled.Message, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text("Zs Message", fontSize = 20.sp, fontWeight = FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface)
+            Text("FlowMessage", fontSize = 20.sp, fontWeight = FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface)
             Text("Verzió $versionName", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
             Text(

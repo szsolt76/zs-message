@@ -1,6 +1,6 @@
-# Zs Message – saját SMS-alkalmazás Androidra
+# FlowMessage – saját SMS-alkalmazás Androidra
 
-Samsung One UI-stílusú üzenetküldő, a [Zs Phone](https://github.com/szsolt76/zs-phone) testvérappja.
+Samsung One UI-stílusú üzenetküldő, a [FlowPhone](https://github.com/szsolt76/zs-phone) testvérappja.
 Kotlin + Jetpack Compose, minimum Android 10 (API 29).
 
 ## Funkciók
@@ -12,7 +12,7 @@ Kotlin + Jetpack Compose, minimum Android 10 (API 29).
 - Beállítások: téma, színséma, vékony One UI betűk, 120 Hz, buborékméret, Enter = küldés, kézbesítési jelentés
 
 ## Telepítés
-GitHub → **Releases** → legfrissebb `zs-message-vX.Y.Z.apk`. Első indításkor fogadd el alapértelmezett SMS-appnak.
+GitHub → **Releases** → legfrissebb `flowmessage-vX.Y.Z.apk`. Első indításkor fogadd el alapértelmezett SMS-appnak.
 Minden kiadás ugyanazzal a kulccsal van aláírva (`app/zsmessage.jks`), így a frissítések egymásra telepíthetők.
 
 ## Release készítése

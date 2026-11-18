@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SettingsStore.init(this)
         MessageNotifications.ensureChannels(this)
+        hu.zsmessage.data.QuickShortcuts.init(this, MainActivity::class.java)
         handleIntent(intent)
         setContent {
             val settings by SettingsStore.state.collectAsStateWithLifecycle()
@@ -145,6 +146,13 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(i: Intent?) {
         i ?: return
+        // Ikon hosszú nyomására megjelenő névjegy-gyorsfunkció → beszélgetés megnyitása
+        if (i.action == hu.zsmessage.data.QuickShortcuts.ACTION) {
+            val number = i.getStringExtra(hu.zsmessage.data.QuickShortcuts.EXTRA_NUMBER).orEmpty()
+            if (number.isNotBlank()) openRequest = Route.Thread(null, number)
+            i.setAction(null)
+            return
+        }
         val threadId = i.getLongExtra(MessageNotifications.EXTRA_THREAD_ID, -1)
         if (threadId >= 0) {
             openRequest = Route.Thread(threadId, i.getStringExtra(MessageNotifications.EXTRA_ADDRESS).orEmpty())
@@ -440,7 +448,7 @@ private fun DefaultBanner(onClick: () -> Unit) {
         Text("Legyen ez az alapértelmezett üzenetküldő", fontSize = 16.sp, fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(6.dp))
-        Text("SMS fogadásához és küldéséhez a Zs Message-et alapértelmezett SMS-alkalmazásként kell beállítani.",
+        Text("SMS fogadásához és küldéséhez a FlowMessage-et alapértelmezett SMS-alkalmazásként kell beállítani.",
             fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         Button(onClick = onClick, modifier = Modifier.align(Alignment.End)) { Text("Beállítás") }
