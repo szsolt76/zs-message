@@ -1,3 +1,7 @@
+# FlowMessage 1.3.1
+
+- **One UI-stílusú ⋮ menü**: lekerekített kártya az app színeivel; üveg „Új üzenet” gombnál áttetsző háttér fényes peremmel.
+
 # FlowMessage 1.3.0
 
 - **Új név: FlowMessage** (korábban Zs Message). A csomagnév és az aláírókulcs nem változott, így a meglévő telepítésre frissíthető.

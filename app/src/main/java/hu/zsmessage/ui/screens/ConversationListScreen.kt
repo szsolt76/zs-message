@@ -143,11 +143,15 @@ fun ConversationListScreen(
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Outlined.MoreVert, "Továbbiak", tint = MaterialTheme.colorScheme.onBackground)
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        hu.zsmessage.ui.FlowMenu(
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
+                            glass = composeStyle == ComposeButtonStyle.GLASS,
+                        ) {
                             if (totalUnread > 0) {
-                                DropdownMenuItem(text = { Text("Mind olvasott") }, onClick = { menuOpen = false; onMarkAllRead() })
+                                hu.zsmessage.ui.FlowMenuItem("Mind olvasott") { menuOpen = false; onMarkAllRead() }
                             }
-                            DropdownMenuItem(text = { Text("Beállítások") }, onClick = { menuOpen = false; onSettings() })
+                            hu.zsmessage.ui.FlowMenuItem("Beállítások") { menuOpen = false; onSettings() }
                         }
                     }
                 }
