@@ -1,5 +1,7 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.raised
+import hu.zsmessage.ui.convexIfDepth
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -391,7 +393,7 @@ fun ThreadScreen(
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
                 modifier = Modifier.weight(1f)
-                    .then(if (glass) Modifier.glass(RoundedCornerShape(26.dp)) else Modifier)
+                    .then(if (glass) Modifier.glass(RoundedCornerShape(26.dp)) else Modifier.raised(26.dp, blur = 12.dp))
                     .onFocusChanged { inputFocused = it.isFocused },
             )
             Spacer(Modifier.width(8.dp))
@@ -402,8 +404,11 @@ fun ThreadScreen(
                         when {
                             glass && canSend -> Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary).glassRim(CircleShape)
                             glass -> Modifier.glass(CircleShape)
-                            else -> Modifier.clip(CircleShape)
+                            else -> Modifier
+                                .raised(26.dp, if (canSend) MaterialTheme.colorScheme.primary else null)
+                                .clip(CircleShape)
                                 .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                                .convexIfDepth(3f)
                         }
                     )
                     .then(if (canSend) Modifier.clickable { send() } else Modifier),
@@ -548,8 +553,11 @@ private fun Bubble(
             Column(
                 modifier
                     .widthIn(max = 290.dp)
+                    // 3D: a buborék lebeg (kimenő: színes árnyék) és domború
+                    .then(if (!m.failed) Modifier.raised(18.dp, if (out) bg else null, blur = 9.dp, offsetY = 3.dp) else Modifier)
                     .clip(shape)
                     .background(bg)
+                    .convexIfDepth(if (out) 2.5f else 1f)
                     .padding(
                         horizontal = if (m.images.isNotEmpty() && m.body.isBlank()) 4.dp else 14.dp,
                         vertical = if (m.images.isNotEmpty() && m.body.isBlank()) 4.dp else 9.dp,

@@ -1,5 +1,6 @@
 package hu.zsmessage
 
+import hu.zsmessage.ui.surfaceCard
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
@@ -442,8 +443,7 @@ private fun DefaultBanner(onClick: () -> Unit) {
         Modifier
             .padding(12.dp)
             .fillMaxWidth()
-            .clip(OneUi.CardShape)
-            .background(MaterialTheme.colorScheme.surface)
+            .surfaceCard(OneUi.CardRadius)
             .padding(20.dp)
     ) {
         Text("Legyen ez az alapértelmezett üzenetküldő", fontSize = 16.sp, fontWeight = FontWeight.Normal,

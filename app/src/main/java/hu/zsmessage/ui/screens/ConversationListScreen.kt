@@ -1,5 +1,8 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.convexIfDepth
+import hu.zsmessage.ui.LocalDepth
+import hu.zsmessage.ui.raised
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -176,7 +179,7 @@ fun ConversationListScreen(
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).raised(26.dp, blur = 12.dp),
                 )
             }
             item {
@@ -304,8 +307,10 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
     val fg = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
     Row(
         Modifier
+            .raised(20.dp, if (selected) bg else null, blur = 8.dp, offsetY = 3.dp)
             .clip(CircleShape)
             .background(bg)
+            .convexIfDepth(if (selected) 2f else 1f)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -362,8 +367,10 @@ private fun ComposeButton(style: ComposeButtonStyle, onClick: () -> Unit, modifi
     Box(
         modifier
             .padding(bottom = 16.dp)
+            .raised(30.dp, blur = 14.dp, offsetY = 6.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = if (LocalDepth.current) 0.96f else 0.78f))
+            .convexIfDepth()
             .border(0.7.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f), CircleShape)
             .padding(5.dp),
     ) {
@@ -371,6 +378,7 @@ private fun ComposeButton(style: ComposeButtonStyle, onClick: () -> Unit, modifi
             Modifier
                 .clip(CircleShape)
                 .background(if (colored) primary else Color.Transparent)
+                .then(if (colored) Modifier.convexIfDepth(2.5f) else Modifier)
                 .clickable(onClick = onClick)
                 .padding(horizontal = if (withText) 22.dp else 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,

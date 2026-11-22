@@ -1,3 +1,7 @@
+# FlowMessage 2.0.1
+
+- **3D az üzenetírásban is**: lebegő, domború buborékok (a kimenők színes árnyékkal), kiemelt beviteli mező és Küldés gomb, címzettmező, szűrők és „Új üzenet” gomb.
+
 # FlowMessage 2.0
 
 - **3D megjelenés** (a zs-profil mintájára; Beállítások → Megjelenés → Térhatás): lebegő, árnyékolt mezők, domború névjegyképek. A listákban minden sor önálló, kiemelt mező (nincs elválasztó vonal); sötét témában mélyebb árnyék és halvány felső perem.

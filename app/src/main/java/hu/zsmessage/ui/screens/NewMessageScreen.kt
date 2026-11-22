@@ -1,5 +1,6 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.raised
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -104,7 +105,7 @@ fun NewMessageScreen(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-                modifier = Modifier.weight(1f).focusRequester(focus),
+                modifier = Modifier.weight(1f).raised(26.dp, blur = 12.dp).focusRequester(focus),
             )
             IconButton(onClick = { numeric = !numeric }) {
                 Icon(if (numeric) Icons.Outlined.Keyboard else Icons.Outlined.Dialpad,
