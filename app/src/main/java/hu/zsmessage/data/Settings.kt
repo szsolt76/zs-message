@@ -54,6 +54,8 @@ data class AppSettings(
     val glassBlur: Int = 60,
     /** Térhatású (3D) megjelenés: lebegő mezők, domború ikonok. */
     val depth: Boolean = true,
+    /** Buborékok formája, színe és a beszélgetés háttere. */
+    val bubbleStyle: BubbleStyle = BubbleStyle(),
 )
 
 /** SharedPreferences-alapú beállítástároló, StateFlow-val a felület felé. */
@@ -81,6 +83,7 @@ object SettingsStore {
             glassInput = p.getBoolean("glass_input", false),
             glassBlur = p.getInt("glass_blur", 60),
             depth = p.getBoolean("depth", true),
+            bubbleStyle = BubbleStyle.fromJson(p.getString("bubble_style", null)),
         )
     }
 
@@ -103,6 +106,7 @@ object SettingsStore {
             ?.putBoolean("glass_input", s.glassInput)
             ?.putInt("glass_blur", s.glassBlur)
             ?.putBoolean("depth", s.depth)
+            ?.putString("bubble_style", s.bubbleStyle.toJson())
             ?.apply()
     }
 

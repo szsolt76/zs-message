@@ -1,5 +1,7 @@
 package hu.zsmessage.ui.screens
 
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.filled.ChatBubble
 import hu.zsmessage.ui.LocalDepth
 import hu.zsmessage.ui.raisedField
 import androidx.activity.compose.BackHandler
@@ -86,6 +88,8 @@ private enum class Page(val title: String) {
     MESSAGES("Üzenetek"),
     NOTIFICATIONS("Értesítések"),
     SHORTCUTS("Gyorsfunkciók az ikonon"),
+    THEMES("Témák"),
+    BUBBLES("Üzenetbuborékok"),
     ABOUT("Névjegy"),
 }
 
@@ -155,6 +159,16 @@ fun SettingsScreen(
                             NavRow(Icons.Filled.Notifications, Red, "Értesítések",
                                 if (settings.notificationPreview) "Előnézet megjelenítve" else "Előnézet elrejtve") {
                                 pageName = Page.NOTIFICATIONS.name
+                            }
+                            Divider()
+                            NavRow(Icons.Filled.Wallpaper, Color(0xFFE86F00), "Témák",
+                                hu.zsmessage.data.MessageThemes.all.firstOrNull { it.id == settings.bubbleStyle.themeId }?.name ?: "Egyéni") {
+                                pageName = Page.THEMES.name
+                            }
+                            Divider()
+                            NavRow(Icons.Filled.ChatBubble, Color(0xFF7C5CFF), "Üzenetbuborékok",
+                                "${settings.bubbleStyle.shape.label} · háttér: ${settings.bubbleStyle.bg.kind.label.lowercase()}") {
+                                pageName = Page.BUBBLES.name
                             }
                             Divider()
                             NavRow(Icons.Filled.TouchApp, Color(0xFF21B45B), "Gyorsfunkciók az ikonon",
@@ -257,6 +271,14 @@ fun SettingsScreen(
                                 "Rendszer értesítési beállításai", onClick = onOpenNotificationSettings)
                         }
                     }
+                }
+
+                Page.THEMES -> {
+                    item { MessageThemesContent(settings.bubbleStyle) { st -> onChange { it.copy(bubbleStyle = st) } } }
+                }
+
+                Page.BUBBLES -> {
+                    item { BubbleEditor(settings.bubbleStyle) { st -> onChange { it.copy(bubbleStyle = st) } } }
                 }
 
                 Page.SHORTCUTS -> {

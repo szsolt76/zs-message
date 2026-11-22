@@ -1,5 +1,16 @@
 package hu.zsmessage.ui.screens
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.SolidColor
+import hu.zsmessage.data.BubbleShape
+import hu.zsmessage.ui.BgKind
+import hu.zsmessage.ui.LocalBubbleStyle
+import hu.zsmessage.ui.ScreenBackground
+import hu.zsmessage.ui.TAIL_WIDTH
+import hu.zsmessage.ui.bubbleBrush
+import hu.zsmessage.ui.bubbleColor
+import hu.zsmessage.ui.bubbleShape
+import hu.zsmessage.ui.bubbleTextColor
 import hu.zsmessage.ui.raised
 import hu.zsmessage.ui.convexIfDepth
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -189,7 +200,12 @@ fun ThreadScreen(
     val selectedMessages = messages.filter { it.key() in selected }
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(0) }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+    val chatStyle = LocalBubbleStyle.current
+    val chatBg = chatStyle.bg.kind != BgKind.DEFAULT
+    val pageBg = MaterialTheme.colorScheme.background
+    Box(Modifier.fillMaxSize()) {
+    if (chatBg) ScreenBackground(chatStyle.bg, photoUri, SolidColor(pageBg))
+    Column(Modifier.fillMaxSize().then(if (chatBg) Modifier else Modifier.background(pageBg)).imePadding()) {
         // ---- fejléc: normál vagy kijelölő mód ----
         if (selecting) {
             Row(
@@ -285,7 +301,7 @@ fun ThreadScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .onSizeChanged { bottomBarPx = it.height }
-                .then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background)),
+                .then(if (glass || chatBg) Modifier else Modifier.background(MaterialTheme.colorScheme.background)),
         ) {
         // ---- csatolt képek előnézete ----
         if (attachments.isNotEmpty()) {
@@ -425,6 +441,7 @@ fun ThreadScreen(
         }
         }
     }
+    }
 
     // ---- párbeszédek ----
     if (confirmDelete) {
@@ -513,27 +530,14 @@ private fun Bubble(
 ) {
     val m = r.m
     val out = m.outgoing
-    val big = 20.dp
-    val small = 6.dp
-    val shape = if (out) RoundedCornerShape(
-        topStart = big, bottomStart = big,
-        topEnd = if (r.firstInGroup) big else small,
-        bottomEnd = small,
-    ) else RoundedCornerShape(
-        topEnd = big, bottomEnd = big,
-        topStart = if (r.firstInGroup) big else small,
-        bottomStart = small,
-    )
-    val bg = when {
-        m.failed -> Color(0xFFE53935).copy(alpha = 0.14f)
-        out -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.surface
-    }
-    val fg = when {
-        m.failed -> MaterialTheme.colorScheme.onSurface
-        out -> Color.White
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    // forma és szín a buborék-beállítások (vagy a téma) szerint
+    val bs = LocalBubbleStyle.current
+    val shape = bubbleShape(bs, out, r.firstInGroup)
+    val bg = if (m.failed) Color(0xFFE53935).copy(alpha = 0.14f) else bubbleColor(bs, out)
+    val brush = if (m.failed) SolidColor(bg) else bubbleBrush(bs, out)
+    val fg = if (m.failed) MaterialTheme.colorScheme.onSurface else bubbleTextColor(bs, out)
+    val tail = bs.shape == BubbleShape.TAIL
+    val outline = bs.shape == BubbleShape.OUTLINE && !out && !m.failed
     Row(
         Modifier
             .fillMaxWidth()
@@ -554,10 +558,12 @@ private fun Bubble(
                 modifier
                     .widthIn(max = 290.dp)
                     // 3D: a buborék lebeg (kimenő: színes árnyék) és domború
-                    .then(if (!m.failed) Modifier.raised(18.dp, if (out) bg else null, blur = 9.dp, offsetY = 3.dp) else Modifier)
+                    .then(if (!m.failed && !outline) Modifier.raised(18.dp, if (out) bg else null, blur = 9.dp, offsetY = 3.dp) else Modifier)
                     .clip(shape)
-                    .background(bg)
-                    .convexIfDepth(if (out) 2.5f else 1f)
+                    .background(brush)
+                    .then(if (outline) Modifier.border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), shape) else Modifier)
+                    .then(if (!outline) Modifier.convexIfDepth(if (out) 2.5f else 1f) else Modifier)
+                    .padding(start = if (tail && !out) TAIL_WIDTH else 0.dp, end = if (tail && out) TAIL_WIDTH else 0.dp)
                     .padding(
                         horizontal = if (m.images.isNotEmpty() && m.body.isBlank()) 4.dp else 14.dp,
                         vertical = if (m.images.isNotEmpty() && m.body.isBlank()) 4.dp else 9.dp,

@@ -1,3 +1,9 @@
+# FlowMessage 3.0
+
+- **Témák** (Beállítások → Témák): 9 kész téma, köztük háttérképesek; beállítja a beszélgetés hátterét és a buborékokat.
+- **Üzenetbuborékok testreszabása**: forma (lekerekített, farokkal, pirula, szögletes, levél, körvonalas), kimenő szín és színátmenet, bejövő szín.
+- **Beszélgetés háttere**: színátmenet, egyszínű, beépített vagy saját kép, homályosítással, átlátszósággal, sötétítéssel és színezéssel.
+
 # FlowMessage 2.0.1
 
 - **3D az üzenetírásban is**: lebegő, domború buborékok (a kimenők színes árnyékkal), kiemelt beviteli mező és Küldés gomb, címzettmező, szűrők és „Új üzenet” gomb.

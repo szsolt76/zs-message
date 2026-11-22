@@ -128,6 +128,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalAvatarDefault provides AvatarDefault(settings.avatarStyle, settings.customAvatarPath),
                     hu.zsmessage.ui.LocalDepth provides settings.depth,
+                    hu.zsmessage.ui.LocalBubbleStyle provides settings.bubbleStyle,
                     hu.zsmessage.ui.LocalGlassBlur provides settings.glassBlur / 100f,
                 ) {
                     MessagesApp(openRequest, resumeTick, onRequestConsumed = { openRequest = null })
