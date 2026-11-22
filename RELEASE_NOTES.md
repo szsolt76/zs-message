@@ -1,3 +1,7 @@
+# FlowMessage 3.0.3
+
+- Javítva: a tesztbeszélgetés üzenetmezője és Küldés gombja nem csúsznak a navigációs sáv alá; a billentyűzet megnyitásakor is látszik a beviteli sor.
+
 # FlowMessage 3.0.2
 
 - **Tesztbeszélgetés**: a Témák és az Üzenetbuborékok oldalon „Kipróbálás” – írhatsz, küldhetsz, és automatikus válasz is érkezik, a beállított buborékokkal és háttérrel. Semmi nem megy ki valójában.

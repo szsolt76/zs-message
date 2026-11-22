@@ -105,7 +105,7 @@ fun ChatTestScreen(style: BubbleStyle, onClose: () -> Unit) {
 
     Dialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true),
     ) {
         BackHandler(onBack = onClose)
         val pageBg = MaterialTheme.colorScheme.background
