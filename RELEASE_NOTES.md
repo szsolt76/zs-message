@@ -1,3 +1,7 @@
+# FlowMessage 2.0
+
+- **3D megjelenés** (a zs-profil mintájára; Beállítások → Megjelenés → Térhatás): lebegő, árnyékolt mezők, domború névjegyképek. A listákban minden sor önálló, kiemelt mező (nincs elválasztó vonal); sötét témában mélyebb árnyék és halvány felső perem.
+
 # FlowMessage 1.3.1
 
 - **One UI-stílusú ⋮ menü**: lekerekített kártya az app színeivel; üveg „Új üzenet” gombnál áttetsző háttér fényes peremmel.

@@ -52,6 +52,8 @@ data class AppSettings(
     val glassInput: Boolean = false,
     /** Üveg-elmosás erőssége 0–100. */
     val glassBlur: Int = 60,
+    /** Térhatású (3D) megjelenés: lebegő mezők, domború ikonok. */
+    val depth: Boolean = true,
 )
 
 /** SharedPreferences-alapú beállítástároló, StateFlow-val a felület felé. */
@@ -78,6 +80,7 @@ object SettingsStore {
             composeButton = p.enum("compose_btn", ComposeButtonStyle.DEFAULT),
             glassInput = p.getBoolean("glass_input", false),
             glassBlur = p.getInt("glass_blur", 60),
+            depth = p.getBoolean("depth", true),
         )
     }
 
@@ -99,6 +102,7 @@ object SettingsStore {
             ?.putString("compose_btn", s.composeButton.name)
             ?.putBoolean("glass_input", s.glassInput)
             ?.putInt("glass_blur", s.glassBlur)
+            ?.putBoolean("depth", s.depth)
             ?.apply()
     }
 

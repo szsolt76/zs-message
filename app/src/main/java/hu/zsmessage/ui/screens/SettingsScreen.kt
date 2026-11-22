@@ -1,5 +1,7 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.LocalDepth
+import hu.zsmessage.ui.raisedField
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -196,6 +198,13 @@ fun SettingsScreen(
                     radioSection("Új üzenet gomb", ComposeButtonStyle.entries.map { it.label }, settings.composeButton.ordinal) { i ->
                         onChange { it.copy(composeButton = ComposeButtonStyle.entries[i]) }
                     }
+                    section("Térhatás")
+                    item {
+                        Group {
+                            SwitchRow("3D megjelenés", "Lebegő, árnyékolt mezők és domború ikonok",
+                                settings.depth) { v -> onChange { it.copy(depth = v) } }
+                        }
+                    }
                     section("Üveg-hatás (Liquid Glass)")
                     item {
                         Group {
@@ -326,12 +335,12 @@ private fun LazyListScope.radioSection(title: String, options: List<String>, sel
 
 @Composable
 private fun Group(padding: PaddingValues = PaddingValues(0.dp), content: @Composable () -> Unit) {
+    val base = Modifier
+        .padding(horizontal = 12.dp, vertical = 6.dp)
+        .fillMaxWidth()
     Column(
-        Modifier
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .fillMaxWidth()
-            .clip(OneUi.CardShape)
-            .background(MaterialTheme.colorScheme.surface)
+        (if (LocalDepth.current) base.raisedField(OneUi.CardRadius)
+        else base.clip(OneUi.CardShape).background(MaterialTheme.colorScheme.surface))
             .padding(padding)
     ) { content() }
 }
