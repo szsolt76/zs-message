@@ -44,6 +44,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -122,8 +127,13 @@ fun MessageThemesContent(style: BubbleStyle, onChange: (BubbleStyle) -> Unit) {
             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
         )
+        var testing by remember { mutableStateOf(false) }
+        if (testing) ChatTestScreen(style) { testing = false }
         BubblePreview(style)
-        Spacer(Modifier.height(16.dp))
+        SettingsSection("Kipróbálás") {
+            SettingsActionRow(Icons.Outlined.PlayCircle, "Tesztbeszélgetés a kiválasztott témával") { testing = true }
+        }
+        Spacer(Modifier.height(8.dp))
         MessageThemes.all.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { t ->
@@ -214,8 +224,13 @@ fun BubbleEditor(style: BubbleStyle, onChange: (BubbleStyle) -> Unit) {
     }
     fun pickImage() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
+    var testing by remember { mutableStateOf(false) }
+    if (testing) ChatTestScreen(style) { testing = false }
     Column(Modifier.fillMaxWidth()) {
         BubblePreview(style)
+        SettingsSection("Kipróbálás") {
+            SettingsActionRow(Icons.Outlined.PlayCircle, "Tesztbeszélgetés megnyitása") { testing = true }
+        }
         SettingsSection("Forma") {
             SettingsRadioList(BubbleShape.entries.map { it.label }, style.shape.ordinal) { set(style.copy(shape = BubbleShape.entries[it])) }
         }

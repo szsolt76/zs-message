@@ -1,3 +1,7 @@
+# FlowMessage 3.0.2
+
+- **Tesztbeszélgetés**: a Témák és az Üzenetbuborékok oldalon „Kipróbálás” – írhatsz, küldhetsz, és automatikus válasz is érkezik, a beállított buborékokkal és háttérrel. Semmi nem megy ki valójában.
+
 # FlowMessage 3.0.1
 
 - Az új szerkesztő oldalak (témák, háttér, profilkép, gombok, buborékok) az app meglévő beállítás-stílusát kapták: One UI-csúszkák, pipás választólisták, kerek színválasztó, kapcsolósorok és kiemelőszínű művelet-sorok.
