@@ -1,3 +1,7 @@
+# FlowMessage 3.0.4
+
+- A „Kipróbálás” (tesztbeszélgetés) eltávolítva a beállításokból.
+
 # FlowMessage 3.0.3
 
 - Javítva: a tesztbeszélgetés üzenetmezője és Küldés gombja nem csúsznak a navigációs sáv alá; a billentyűzet megnyitásakor is látszik a beviteli sor.
