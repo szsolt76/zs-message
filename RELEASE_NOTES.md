@@ -1,3 +1,7 @@
+# FlowMessage 3.0.5
+
+- Javítva: a buborékok (különösen a körvonalas forma) bal sarkai és árnyéka nem vágódnak le.
+
 # FlowMessage 3.0.4
 
 - A „Kipróbálás” (tesztbeszélgetés) eltávolítva a beállításokból.

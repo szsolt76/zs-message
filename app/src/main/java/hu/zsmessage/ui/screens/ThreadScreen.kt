@@ -541,8 +541,11 @@ private fun Bubble(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
+            // a kijelölés háttere lekerekített, de NEM vágja a buborékot (különben a sarkai és az árnyéka levágódik)
+            .background(
+                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
+                RoundedCornerShape(14.dp),
+            )
             .padding(top = if (r.firstInGroup) 6.dp else 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
