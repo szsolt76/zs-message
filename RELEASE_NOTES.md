@@ -1,3 +1,7 @@
+# FlowMessage 3.0.1
+
+- Az új szerkesztő oldalak (témák, háttér, profilkép, gombok, buborékok) az app meglévő beállítás-stílusát kapták: One UI-csúszkák, pipás választólisták, kerek színválasztó, kapcsolósorok és kiemelőszínű művelet-sorok.
+
 # FlowMessage 3.0
 
 - **Témák** (Beállítások → Témák): 9 kész téma, köztük háttérképesek; beállítja a beszélgetés hátterét és a buborékokat.
