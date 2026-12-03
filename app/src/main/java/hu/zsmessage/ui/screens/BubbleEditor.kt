@@ -206,14 +206,14 @@ private val TINTS = listOf(
 )
 
 @Composable
-fun BubbleEditor(style: BubbleStyle, onChange: (BubbleStyle) -> Unit) {
+fun BubbleEditor(style: BubbleStyle, imageTag: String = "chatall", onChange: (BubbleStyle) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun set(s: BubbleStyle) = onChange(s.copy(themeId = null))
     fun setBg(b: BgSpec) = set(style.copy(bg = b))
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            val path = withContext(Dispatchers.IO) { copyBackground(context, uri, "chat") }
+            val path = withContext(Dispatchers.IO) { copyBackground(context, uri, imageTag) }
             if (path != null) setBg(style.bg.copy(kind = BgKind.CUSTOM, customPath = path))
         }
     }

@@ -1,3 +1,10 @@
+# FlowMessage 4.0-alpha1
+
+- **Új alapértelmezett ikon: Flow hullám**, és **választható app-ikon** (Beállítások → Megjelenés → App ikon): Flow hullám, Klasszikus, Színátmenet, 3D, Üveg, Sötét, Világos, Neon.
+- **3D keresőmező**: 3D módban önálló, domború mező.
+- **Animált keresési találatok**: gépeléskor a találatok beúsznak, eltűnnek és átrendeződnek.
+- **Névjegyenként egyedi beszélgetés-felület**: a beszélgetés fejlécében a paletta ikonnal saját téma, buborékforma, szín és háttér állítható be csak arra a beszélgetésre; kikapcsolva a közös megjelenés érvényes.
+
 # FlowMessage 3.0.5
 
 - Javítva: a buborékok (különösen a körvonalas forma) bal sarkai és árnyéka nem vágódnak le.

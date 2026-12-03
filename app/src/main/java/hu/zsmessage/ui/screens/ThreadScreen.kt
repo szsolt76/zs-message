@@ -1,5 +1,6 @@
 package hu.zsmessage.ui.screens
 
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.SolidColor
 import hu.zsmessage.data.BubbleShape
@@ -168,6 +169,7 @@ fun ThreadScreen(
     onForward: (Message) -> Unit,
     onDelete: (List<Message>) -> Unit,
     onRetry: (Message) -> Unit,
+    onCustomize: (() -> Unit)? = null,
 ) {
     val clipboard = LocalClipboardManager.current
     var draft by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -241,6 +243,12 @@ fun ThreadScreen(
                         color = MaterialTheme.colorScheme.onBackground)
                     if (address.isNotBlank() && address != title) {
                         Text(address, fontSize = 13.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                // a beszélgetés saját megjelenése (névjegyenként)
+                if (onCustomize != null) {
+                    IconButton(onClick = onCustomize) {
+                        Icon(Icons.Outlined.Palette, "Beszélgetés megjelenése", tint = MaterialTheme.colorScheme.onBackground)
                     }
                 }
                 if (onCall != null) {

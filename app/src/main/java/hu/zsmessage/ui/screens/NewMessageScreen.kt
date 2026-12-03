@@ -1,5 +1,7 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.searchField3d
+import hu.zsmessage.ui.searchContainer
 import hu.zsmessage.ui.raised
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -100,12 +102,12 @@ fun NewMessageScreen(
                 ),
                 keyboardActions = KeyboardActions(onNext = { typedNumber?.let(onPick) }),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = searchContainer(MaterialTheme.colorScheme.surface),
+                    unfocusedContainerColor = searchContainer(MaterialTheme.colorScheme.surface),
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-                modifier = Modifier.weight(1f).raised(26.dp, blur = 12.dp).focusRequester(focus),
+                modifier = Modifier.weight(1f).searchField3d().focusRequester(focus),
             )
             IconButton(onClick = { numeric = !numeric }) {
                 Icon(if (numeric) Icons.Outlined.Keyboard else Icons.Outlined.Dialpad,

@@ -13,8 +13,8 @@ android {
         applicationId = "hu.zsmessage"
         minSdk = 29          // RoleManager.ROLE_SMS miatt
         targetSdk = 35
-        versionCode = 25
-        versionName = "3.0.5"
+        versionCode = 30
+        versionName = "4.0-alpha1"
     }
 
     // Állandó aláíró kulcs: így minden build (debug és release) frissíthető egymásra.

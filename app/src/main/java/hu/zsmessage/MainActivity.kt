@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         SettingsStore.init(this)
+        hu.zsmessage.data.ChatStyles.init(this)
         MessageNotifications.ensureChannels(this)
         hu.zsmessage.data.QuickShortcuts.init(this, MainActivity::class.java)
         handleIntent(intent)
@@ -377,8 +378,14 @@ private fun ThreadRoute(
     }
     val address = r.address.ifBlank { messages.firstOrNull { it.address.isNotBlank() }?.address.orEmpty() }
     val contact = index[numberKey(address)]
+    // névjegyenkénti egyedi beszélgetés-megjelenés (ha nincs, a közös)
+    val chatStyles by hu.zsmessage.data.ChatStyles.state.collectAsStateWithLifecycle()
+    val ownStyle = if (address.isBlank()) null else chatStyles[hu.zsmessage.data.ChatStyles.key(address)]
+    var customizing by remember { mutableStateOf(false) }
 
+    CompositionLocalProvider(hu.zsmessage.ui.LocalBubbleStyle provides (ownStyle ?: settings.bubbleStyle)) {
     ThreadScreen(
+        onCustomize = if (address.isBlank()) null else ({ customizing = true }),
         title = contact?.name ?: address.ifBlank { "Új beszélgetés" },
         address = address,
         photoUri = contact?.photoUri,
@@ -425,6 +432,17 @@ private fun ThreadRoute(
             else SmsSender.resend(context, m.copy(address = m.address.ifBlank { address }))
         },
     )
+    }
+    if (customizing) {
+        hu.zsmessage.ui.screens.ChatStyleDialog(
+            name = contact?.name ?: address,
+            imageKey = hu.zsmessage.data.ChatStyles.key(address),
+            own = ownStyle,
+            global = settings.bubbleStyle,
+            onSet = { hu.zsmessage.data.ChatStyles.set(context, address, it) },
+            onClose = { customizing = false },
+        )
+    }
 }
 
 @Composable

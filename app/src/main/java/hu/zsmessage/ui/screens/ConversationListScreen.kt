@@ -1,5 +1,7 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.searchField3d
+import hu.zsmessage.ui.searchContainer
 import hu.zsmessage.ui.convexIfDepth
 import hu.zsmessage.ui.LocalDepth
 import hu.zsmessage.ui.raised
@@ -174,12 +176,12 @@ fun ConversationListScreen(
                     singleLine = true,
                     shape = OneUi.CardShape,
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = searchContainer(MaterialTheme.colorScheme.surface),
+                        unfocusedContainerColor = searchContainer(MaterialTheme.colorScheme.surface),
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).raised(26.dp, blur = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).searchField3d(),
                 )
             }
             item {
@@ -205,7 +207,7 @@ fun ConversationListScreen(
                 }
             }
             itemsIndexed(shown, key = { _, c -> c.threadId }) { i, c ->
-                Column(Modifier.groupedCard(i, shown.size)) {
+                Column(Modifier.animateItem().groupedCard(i, shown.size)) {
                     SwipeActions(
                         enabled = swipeEnabled && !c.isGroup,
                         onCall = { onCall(c) },

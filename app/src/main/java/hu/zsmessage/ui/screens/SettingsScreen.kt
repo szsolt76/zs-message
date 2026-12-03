@@ -212,6 +212,16 @@ fun SettingsScreen(
                     radioSection("Új üzenet gomb", ComposeButtonStyle.entries.map { it.label }, settings.composeButton.ordinal) { i ->
                         onChange { it.copy(composeButton = ComposeButtonStyle.entries[i]) }
                     }
+                    section("App ikon")
+                    item {
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        Group {
+                            hu.zsmessage.ui.AppIconPicker {
+                                // az ikoncsere után a gyorsfunkciókat újra közzé kell tenni az új ikonhoz
+                                Thread { hu.zsmessage.data.QuickShortcuts.publish(ctx.applicationContext) }.start()
+                            }
+                        }
+                    }
                     section("Térhatás")
                     item {
                         Group {
