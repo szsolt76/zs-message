@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FlowMessage · Üveg – előtér -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M38,33h32a9,9 0 0 1 9,9v24a9,9 0 0 1 -9,9h-32a9,9 0 0 1 -9,-9v-24a9,9 0 0 1 9,-9z" android:strokeWidth="1.1" android:strokeLineJoin="round" android:strokeLineCap="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="33" android:endX="0" android:endY="75">
+                <item android:offset="0" android:color="#61FFFFFF"/>
+                <item android:offset="1" android:color="#1FFFFFFF"/>
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="33" android:endX="0" android:endY="75">
+                <item android:offset="0" android:color="#D9FFFFFF"/>
+                <item android:offset="1" android:color="#26FFFFFF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:translateX="40.8" android:translateY="40.8" android:scaleX="1.1" android:scaleY="1.1">
+        <path android:pathData="M20,2H4C2.9,2 2,2.9 2,4v18l4,-4h14c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2z" android:fillColor="#F5FFFFFF" />
+    </group>
+    <group android:translateX="40.8" android:translateY="40.8" android:scaleX="1.1" android:scaleY="1.1">
+        <path android:pathData="M7,9.5h10v1.6H7zM7,12.6h7v1.6H7z" android:fillColor="#FF2C8CF4" />
+    </group>
+</vector>
