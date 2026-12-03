@@ -32,7 +32,8 @@ import androidx.compose.material.icons.filled.Check
 import hu.zsmessage.ui.SettingsActionRow
 import hu.zsmessage.ui.SettingsColorPicker
 import hu.zsmessage.ui.SettingsDivider
-import hu.zsmessage.ui.SettingsRadioList
+import hu.zsmessage.ui.SettingsChoiceRow
+import hu.zsmessage.ui.SettingsSubLabel
 import hu.zsmessage.ui.SettingsSection
 import hu.zsmessage.ui.SettingsSliderRow
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
@@ -221,21 +222,21 @@ fun BubbleEditor(style: BubbleStyle, imageTag: String = "chatall", onChange: (Bu
 
     Column(Modifier.fillMaxWidth()) {
         BubblePreview(style)
-        SettingsSection("Forma") {
-            SettingsRadioList(BubbleShape.entries.map { it.label }, style.shape.ordinal) { set(style.copy(shape = BubbleShape.entries[it])) }
-        }
-        SettingsSection("Kimenő buborék színe") {
+        SettingsSection("Buborékok") {
+            SettingsChoiceRow("Forma", BubbleShape.entries.map { it.label }, style.shape.ordinal) { set(style.copy(shape = BubbleShape.entries[it])) }
+            SettingsDivider()
+            SettingsSubLabel("Kimenő buborék színe")
             SettingsColorPicker(OUT_COLORS, style.outColor) { set(style.copy(outColor = it)) }
-        }
-        SettingsSection("Kimenő színátmenet második színe") {
+            SettingsDivider()
+            SettingsSubLabel("Kimenő színátmenet második színe")
             SettingsColorPicker(SECOND_COLORS, style.outColor2) { set(style.copy(outColor2 = it)) }
-        }
-        SettingsSection("Bejövő buborék színe") {
+            SettingsDivider()
+            SettingsSubLabel("Bejövő buborék színe")
             SettingsColorPicker(IN_COLORS, style.inColor) { set(style.copy(inColor = it)) }
         }
         val kinds = listOf(BgKind.DEFAULT, BgKind.GRADIENT, BgKind.SOLID, BgKind.BUILTIN, BgKind.CUSTOM)
         SettingsSection("Beszélgetés háttere") {
-            SettingsRadioList(kinds.map { it.label }, kinds.indexOf(style.bg.kind).coerceAtLeast(0)) { i ->
+            SettingsChoiceRow("Háttér típusa", kinds.map { it.label }, kinds.indexOf(style.bg.kind).coerceAtLeast(0)) { i ->
                 val k = kinds[i]
                 if (k == BgKind.CUSTOM && style.bg.customPath == null) pickImage() else setBg(style.bg.copy(kind = k))
             }
@@ -260,8 +261,10 @@ fun BubbleEditor(style: BubbleStyle, imageTag: String = "chatall", onChange: (Bu
                     SettingsDivider()
                 }
                 SettingsSliderRow("Sötétítés", style.bg.dim, 0, 100, { "$it%" }, "Nincs", "Sötét") { setBg(style.bg.copy(dim = it)) }
+                SettingsDivider()
+                SettingsSubLabel("Színezés")
+                SettingsColorPicker(TINTS, style.bg.tint) { setBg(style.bg.copy(tint = it)) }
             }
-            SettingsSection("Színezés") { SettingsColorPicker(TINTS, style.bg.tint) { setBg(style.bg.copy(tint = it)) } }
         }
         Spacer(Modifier.height(24.dp))
     }

@@ -1,3 +1,8 @@
+# FlowMessage 4.0-alpha3
+
+- **Tömörebb beállítások**: a választólisták (pl. lapváltási animáció, alsó navigáció, kedvencek nézete) már nem nyílnak ki teljes hosszukban – egyetlen sor mutatja a kiválasztott értéket, koppintásra felugró listából lehet választani. Az összetartozó választók egy kártyára kerültek.
+- **Rövidebb buborékszerkesztő**: a forma és a három buborékszín egy kártyán, a háttér típusa felugró listából választható, a színezés a háttérhatásokhoz került.
+
 # FlowMessage 4.0-alpha1
 
 - **Új alapértelmezett ikon: Flow hullám**, és **választható app-ikon** (Beállítások → Megjelenés → App ikon): Flow hullám, Klasszikus, Színátmenet, 3D, Üveg, Sötét, Világos, Neon.

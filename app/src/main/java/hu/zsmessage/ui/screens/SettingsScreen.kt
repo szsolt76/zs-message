@@ -353,17 +353,32 @@ private fun LazyListScope.section(title: String) {
     }
 }
 
-private fun LazyListScope.radioSection(title: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    section(title)
+private class ChoiceSpec(val title: String, val options: List<String>, val selected: Int, val onSelect: (Int) -> Unit)
+
+/** Több tömör választósor egy kártyán (koppintásra felugró lista). */
+private class ChoiceGroupScope {
+    val rows = mutableListOf<ChoiceSpec>()
+    fun choice(title: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+        rows += ChoiceSpec(title, options, selected, onSelect)
+    }
+}
+
+private fun LazyListScope.choiceGroup(header: String? = null, build: ChoiceGroupScope.() -> Unit) {
+    val rows = ChoiceGroupScope().apply(build).rows
+    if (header != null) section(header)
     item {
         Group {
-            options.forEachIndexed { i, label ->
+            rows.forEachIndexed { i, c ->
                 if (i > 0) Divider()
-                RadioRow(label, i == selected) { onSelect(i) }
+                hu.zsmessage.ui.SettingsChoiceRow(c.title, c.options, c.selected, c.onSelect)
             }
         }
     }
 }
+
+/** Egyetlen tömör választósor saját kártyán. */
+private fun LazyListScope.radioSection(title: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) =
+    choiceGroup { choice(title, options, selected, onSelect) }
 
 @Composable
 private fun Group(padding: PaddingValues = PaddingValues(0.dp), content: @Composable () -> Unit) {
