@@ -1,5 +1,6 @@
 # FlowMessage 4.0-alpha5
 
+- **Telefonszámok az üzenetekben**: a szövegben lévő telefonszámok aláhúzva jelennek meg; koppintásra menü: Szám másolása, Hívás, Üzenet erre a számra, Megosztás, Mentés névjegyként.
 - **Spamszűrés**: a gyanús üzenetek értesítés nélkül a „Spam és tiltott” mappába kerülnek (a lista tetején), mindegyiknél látszik az ok (ismeretlen feladó, link, kulcsszó, tiltott előtag…). Hosszú nyomás: Nem spam / Feladó tiltása / Törlés; alul „Mind törlése”.
 - **Szabályok**: linkes üzenet ismeretlen telefonszámról vagy gyanús kulcsszóval, külföldi számok, tiltott előtagok, szerkeszthető kulcsszólista (Beállítások → Spam és tiltás). A névjegyekben szereplők üzeneteit sosem szűri; a „Nem spam”-nek jelölt feladót többé nem.
 - **Beszélgetés**: ismeretlen feladónál pajzs gomb a fejlécben (Spamnek jelölés / Feladó tiltása); a spam beszélgetésben figyelmeztető sáv.

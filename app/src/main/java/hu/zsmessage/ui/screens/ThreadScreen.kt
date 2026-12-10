@@ -184,6 +184,8 @@ fun ThreadScreen(
     var selected by remember { mutableStateOf(initialSelection) }
     var confirmDelete by remember { mutableStateOf(false) }
     var textSelectFor by remember { mutableStateOf<Message?>(null) }
+    // az üzenetben megérintett telefonszám (másolás, hívás, megosztás)
+    var numberMenu by remember { mutableStateOf<String?>(null) }
     var viewImage by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val selecting = selected.isNotEmpty()
@@ -317,6 +319,7 @@ fun ThreadScreen(
                         Bubble(
                             r, bubbleTextSp, showDelivery, isSel, selecting,
                             onImageClick = { uri -> if (selecting) selected = toggle(selected, k) else viewImage = uri },
+                            onNumber = { n -> if (selecting) selected = toggle(selected, k) else numberMenu = n },
                             modifier = Modifier.combinedClickable(
                                 onClick = {
                                     when {
@@ -495,6 +498,38 @@ fun ThreadScreen(
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Mégse") } },
         )
     }
+    numberMenu?.let { n ->
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        hu.zsmessage.ui.MenuPopup(
+            title = n,
+            items = listOf(
+                hu.zsmessage.ui.MenuItem("Szám másolása") {
+                    clipboard.setText(AnnotatedString(n))
+                    if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(ctx, "Szám másolva", android.widget.Toast.LENGTH_SHORT).show()
+                },
+                hu.zsmessage.ui.MenuItem("Hívás") {
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", n, null))) }
+                },
+                hu.zsmessage.ui.MenuItem("Üzenet erre a számra") {
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:" + android.net.Uri.encode(n))).setPackage(ctx.packageName)) }
+                },
+                hu.zsmessage.ui.MenuItem("Megosztás") {
+                    runCatching {
+                        ctx.startActivity(android.content.Intent.createChooser(
+                            android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, n),
+                            "Telefonszám megosztása"))
+                    }
+                },
+                hu.zsmessage.ui.MenuItem("Mentés névjegyként") {
+                    runCatching {
+                        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI)
+                            .putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, n))
+                    }
+                },
+            ),
+            onDismiss = { numberMenu = null },
+        )
+    }
     textSelectFor?.let { m ->
         AlertDialog(
             onDismissRequest = { textSelectFor = null },
@@ -563,6 +598,7 @@ private fun Bubble(
     isSelected: Boolean,
     selecting: Boolean,
     onImageClick: (String) -> Unit,
+    onNumber: (String) -> Unit = {},
     modifier: Modifier,
 ) {
     val m = r.m
@@ -629,8 +665,11 @@ private fun Bubble(
                     if (m.body.isNotBlank()) Spacer(Modifier.height(4.dp))
                 }
                 if (m.body.isNotBlank()) {
+                    // a telefonszámok aláhúzva, koppintásra menü (másolás, hívás, megosztás…)
+                    val onNum by androidx.compose.runtime.rememberUpdatedState(onNumber)
+                    val body = remember(m.body, fg) { withPhoneLinks(m.body, fg) { n -> onNum(n) } }
                     Text(
-                        m.body, color = fg, fontSize = textSp.sp, lineHeight = (textSp + 5).sp,
+                        body, color = fg, fontSize = textSp.sp, lineHeight = (textSp + 5).sp,
                         modifier = if (m.images.isNotEmpty()) Modifier.padding(horizontal = 10.dp, vertical = 4.dp) else Modifier,
                     )
                 }
@@ -660,3 +699,29 @@ private fun Bubble(
         }
     }
 }
+
+
+/** Telefonszám-jelöltek: +36 30 123 4567, 06-30/123-4567, 06301234567, (06 1) 234 5678 … */
+private val PHONE_IN_TEXT = Regex("""(?<![\w+])\+?\(?\d[\d \-/()]{5,}\d(?![\w])""")
+
+/** A szövegben talált telefonszámokat kattintható, aláhúzott hivatkozássá alakítja. */
+internal fun withPhoneLinks(text: String, color: Color, onNumber: (String) -> Unit): AnnotatedString =
+    androidx.compose.ui.text.buildAnnotatedString {
+        append(text)
+        PHONE_IN_TEXT.findAll(text).forEach { m ->
+            val raw = m.value.trim()
+            val digits = raw.count { it.isDigit() }
+            if (digits !in 7..15) return@forEach
+            val start = m.range.first + (m.value.length - m.value.trimStart().length)
+            val end = start + raw.length
+            addLink(
+                androidx.compose.ui.text.LinkAnnotation.Clickable(
+                    tag = "phone",
+                    styles = androidx.compose.ui.text.TextLinkStyles(
+                        androidx.compose.ui.text.SpanStyle(color = color, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+                    ),
+                ) { onNumber(raw) },
+                start, end,
+            )
+        }
+    }
