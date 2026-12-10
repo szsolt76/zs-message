@@ -97,6 +97,7 @@ sealed interface Route {
     data class Thread(val threadId: Long?, val address: String, val draft: String = "") : Route
     data class New(val draft: String = "") : Route
     data object Settings : Route
+    data object Spam : Route
 }
 
 class MainActivity : ComponentActivity() {
@@ -109,6 +110,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SettingsStore.init(this)
         hu.zsmessage.data.ChatStyles.init(this)
+        hu.zsmessage.data.SpamFilter.init(this)
         MessageNotifications.ensureChannels(this)
         hu.zsmessage.data.QuickShortcuts.init(this, MainActivity::class.java)
         handleIntent(intent)
@@ -241,6 +243,11 @@ private fun MessagesApp(openRequest: Route?, resumeTick: Int, onRequestConsumed:
         }
     }
 
+    // ---- spam: a kiszűrt beszélgetések külön mappában ----
+    val spamThreads by hu.zsmessage.data.SpamFilter.threads.collectAsStateWithLifecycle()
+    val inboxConv = remember(convUi, spamThreads) { convUi.filter { it.threadId !in spamThreads } }
+    val spamConv = remember(convUi, spamThreads) { convUi.filter { it.threadId in spamThreads } }
+
     // ---- navigációs verem ----
     val routes = remember { mutableStateListOf<Route>() }
     LaunchedEffect(openRequest) {
@@ -271,7 +278,9 @@ private fun MessagesApp(openRequest: Route?, resumeTick: Int, onRequestConsumed:
             if (!isDefault) DefaultBanner(requestRole)
             Box(Modifier.weight(1f)) {
                 ConversationListScreen(
-                    conversations = convUi,
+                    conversations = inboxConv,
+                    spamCount = spamConv.size,
+                    onOpenSpam = { routes += Route.Spam },
                     swipeEnabled = settings.swipeActions,
                     onOpen = { c -> routes += Route.Thread(c.threadId, c.address) },
                     onCall = { c -> dial(context, c.address) },
@@ -316,6 +325,33 @@ private fun MessagesApp(openRequest: Route?, resumeTick: Int, onRequestConsumed:
                         onPick = { address ->
                             if (routes.isNotEmpty()) routes.removeAt(routes.lastIndex)
                             routes += Route.Thread(null, address, r.draft)
+                        },
+                    )
+                }
+                Route.Spam -> OverlayPage {
+                    fun toast(t: String) = Toast.makeText(context, t, Toast.LENGTH_SHORT).show()
+                    hu.zsmessage.ui.screens.SpamFolderScreen(
+                        conversations = spamConv,
+                        reasons = spamThreads,
+                        onBack = pop,
+                        onOpen = { c -> routes += Route.Thread(c.threadId, c.address) },
+                        onNotSpam = { c ->
+                            hu.zsmessage.data.SpamFilter.notSpam(context, c.threadId, c.address)
+                            toast("Visszakerült a beszélgetések közé")
+                        },
+                        onBlock = { c ->
+                            val ok = hu.zsmessage.data.SpamCore.block(context, c.address)
+                            toast(if (ok) "Feladó tiltva (SMS és hívás)" else "A tiltás nem sikerült")
+                        },
+                        onDelete = { c ->
+                            hu.zsmessage.data.SpamFilter.forget(context, c.threadId)
+                            scope.launch(Dispatchers.IO) { SmsRepository.deleteThread(context, c.threadId) }
+                        },
+                        onDeleteAll = {
+                            val ids = spamConv.map { it.threadId }
+                            ids.forEach { hu.zsmessage.data.SpamFilter.forget(context, it) }
+                            scope.launch(Dispatchers.IO) { ids.forEach { SmsRepository.deleteThread(context, it) } }
+                            pop()
                         },
                     )
                 }
@@ -382,9 +418,15 @@ private fun ThreadRoute(
     val chatStyles by hu.zsmessage.data.ChatStyles.state.collectAsStateWithLifecycle()
     val ownStyle = if (address.isBlank()) null else chatStyles[hu.zsmessage.data.ChatStyles.key(address)]
     var customizing by remember { mutableStateOf(false) }
+    // spam: csak ismeretlen, egyéni feladónál
+    val spamThreads by hu.zsmessage.data.SpamFilter.threads.collectAsStateWithLifecycle()
+    val spamReasons = threadId?.let { spamThreads[it] }.orEmpty()
+    var spamMenu by remember { mutableStateOf(false) }
 
     CompositionLocalProvider(hu.zsmessage.ui.LocalBubbleStyle provides (ownStyle ?: settings.bubbleStyle)) {
     ThreadScreen(
+        onSpam = if (address.isBlank() || contact != null || address.contains(',')) null else ({ spamMenu = true }),
+        spamReasons = spamReasons,
         onCustomize = if (address.isBlank()) null else ({ customizing = true }),
         title = contact?.name ?: address.ifBlank { "Új beszélgetés" },
         address = address,
@@ -432,6 +474,29 @@ private fun ThreadRoute(
             else SmsSender.resend(context, m.copy(address = m.address.ifBlank { address }))
         },
     )
+    }
+    if (spamMenu) {
+        val id = threadId
+        val blocked = remember(address) { hu.zsmessage.data.SpamCore.isBlocked(context, address) }
+        fun toast(t: String) = Toast.makeText(context, t, Toast.LENGTH_SHORT).show()
+        hu.zsmessage.ui.MenuPopup(
+            title = address,
+            items = listOfNotNull(
+                if (spamReasons.isNotEmpty() && id != null) hu.zsmessage.ui.MenuItem("Nem spam") {
+                    hu.zsmessage.data.SpamFilter.notSpam(context, id, address); toast("Visszakerült a beszélgetések közé")
+                } else if (id != null) hu.zsmessage.ui.MenuItem("Spamnek jelölés", danger = true) {
+                    hu.zsmessage.data.SpamCore.setMarked(context, address, true)
+                    hu.zsmessage.data.SpamFilter.mark(context, id, listOf("Spamnek jelölve"))
+                    toast("A beszélgetés a Spam mappába került")
+                } else null,
+                if (blocked) hu.zsmessage.ui.MenuItem("Tiltás feloldása") {
+                    if (hu.zsmessage.data.SpamCore.unblock(context, address)) toast("Tiltás feloldva")
+                } else hu.zsmessage.ui.MenuItem("Feladó tiltása", danger = true) {
+                    toast(if (hu.zsmessage.data.SpamCore.block(context, address)) "Feladó tiltva (SMS és hívás)" else "A tiltás nem sikerült")
+                },
+            ),
+            onDismiss = { spamMenu = false },
+        )
     }
     if (customizing) {
         hu.zsmessage.ui.screens.ChatStyleDialog(

@@ -56,6 +56,22 @@ data class AppSettings(
     val depth: Boolean = true,
     /** Buborékok formája, színe és a beszélgetés háttere. */
     val bubbleStyle: BubbleStyle = BubbleStyle(),
+    /** Spamszűrés főkapcsoló. */
+    val spamFilter: Boolean = true,
+    /** Ismeretlen feladó linkes üzenete gyanús (telefonszámról, vagy kulcsszóval). */
+    val spamLinks: Boolean = true,
+    /** Külföldi (nem +36) számokról érkező üzenetek szűrése. */
+    val spamForeign: Boolean = false,
+    /** Tiltott előtagok (pl. „06 90”, „+44 70”). */
+    val spamPrefixes: List<String> = emptyList(),
+    /** Gyanús kulcsszavak (ékezet nélkül, kisbetűvel is egyeznek). */
+    val spamKeywords: List<String> = DEFAULT_SPAM_KEYWORDS,
+)
+
+val DEFAULT_SPAM_KEYWORDS = listOf(
+    "csomag", "vámkezelés", "vám", "kézbesítés", "futár", "bankkártya", "kártya", "zárol", "azonosít",
+    "jelszó", "nyeremény", "nyertél", "nyert", "ajándék", "sorsolás", "befizet", "tartozás", "ügyfélkapu",
+    "package", "delivery", "verify", "prize", "winner", "account",
 )
 
 /** SharedPreferences-alapú beállítástároló, StateFlow-val a felület felé. */
@@ -84,6 +100,11 @@ object SettingsStore {
             glassBlur = p.getInt("glass_blur", 60),
             depth = p.getBoolean("depth", true),
             bubbleStyle = BubbleStyle.fromJson(p.getString("bubble_style", null)),
+            spamFilter = p.getBoolean("spam_filter", true),
+            spamLinks = p.getBoolean("spam_links", true),
+            spamForeign = p.getBoolean("spam_foreign", false),
+            spamPrefixes = p.getString("spam_prefixes", "").orEmpty().split('\n').filter { it.isNotBlank() },
+            spamKeywords = p.getString("spam_keywords", null)?.split('\n')?.filter { it.isNotBlank() } ?: DEFAULT_SPAM_KEYWORDS,
         )
     }
 
@@ -107,6 +128,11 @@ object SettingsStore {
             ?.putInt("glass_blur", s.glassBlur)
             ?.putBoolean("depth", s.depth)
             ?.putString("bubble_style", s.bubbleStyle.toJson())
+            ?.putBoolean("spam_filter", s.spamFilter)
+            ?.putBoolean("spam_links", s.spamLinks)
+            ?.putBoolean("spam_foreign", s.spamForeign)
+            ?.putString("spam_prefixes", s.spamPrefixes.joinToString("\n"))
+            ?.putString("spam_keywords", s.spamKeywords.joinToString("\n"))
             ?.apply()
     }
 

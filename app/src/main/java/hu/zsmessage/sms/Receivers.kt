@@ -32,7 +32,12 @@ class SmsReceiver : BroadcastReceiver() {
                     val sentAt = msgs.firstOrNull()?.timestampMillis ?: System.currentTimeMillis()
                     val uri = SmsRepository.insertIncoming(context, address, body, sentAt, subId) ?: return@forEach
                     val threadId = SmsRepository.threadIdOf(context, uri) ?: return@forEach
-                    MessageNotifications.showIncoming(context, threadId, address)
+                    // spamszűrés: a gyanús üzenet a Spam mappába kerül, értesítés nélkül
+                    val reasons = hu.zsmessage.data.SpamFilter.check(context, SettingsStore.state.value, address, body)
+                    if (reasons.isNotEmpty()) hu.zsmessage.data.SpamFilter.mark(context, threadId, reasons)
+                    if (reasons.isEmpty() && !hu.zsmessage.data.SpamFilter.isSpam(threadId)) {
+                        MessageNotifications.showIncoming(context, threadId, address)
+                    }
                 }
                 SmsEvents.bump()
             } finally {

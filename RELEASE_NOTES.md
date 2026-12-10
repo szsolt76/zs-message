@@ -1,3 +1,10 @@
+# FlowMessage 4.0-alpha5
+
+- **Spamszűrés**: a gyanús üzenetek értesítés nélkül a „Spam és tiltott” mappába kerülnek (a lista tetején), mindegyiknél látszik az ok (ismeretlen feladó, link, kulcsszó, tiltott előtag…). Hosszú nyomás: Nem spam / Feladó tiltása / Törlés; alul „Mind törlése”.
+- **Szabályok**: linkes üzenet ismeretlen telefonszámról vagy gyanús kulcsszóval, külföldi számok, tiltott előtagok, szerkeszthető kulcsszólista (Beállítások → Spam és tiltás). A névjegyekben szereplők üzeneteit sosem szűri; a „Nem spam”-nek jelölt feladót többé nem.
+- **Beszélgetés**: ismeretlen feladónál pajzs gomb a fejlécben (Spamnek jelölés / Feladó tiltása); a spam beszélgetésben figyelmeztető sáv.
+- **Tiltott feladók**: közös rendszer-tiltólista a FlowPhone-nal.
+
 # FlowMessage 4.0-alpha3
 
 - **Tömörebb beállítások**: a választólisták (pl. lapváltási animáció, alsó navigáció, kedvencek nézete) már nem nyílnak ki teljes hosszukban – egyetlen sor mutatja a kiválasztott értéket, koppintásra felugró listából lehet választani. Az összetartozó választók egy kártyára kerültek.

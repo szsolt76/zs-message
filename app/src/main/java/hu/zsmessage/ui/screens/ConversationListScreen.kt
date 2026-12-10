@@ -116,6 +116,8 @@ fun ConversationListScreen(
     onCompose: () -> Unit,
     onSettings: () -> Unit,
     composeStyle: ComposeButtonStyle = ComposeButtonStyle.DEFAULT,
+    spamCount: Int = 0,
+    onOpenSpam: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var filterName by rememberSaveable { mutableStateOf(ListFilter.ALL.name) }
@@ -194,6 +196,28 @@ fun ConversationListScreen(
                         Pill(f.label, filter == f, if (f == ListFilter.UNREAD && totalUnread > 0) totalUnread else null) {
                             filterName = f.name
                         }
+                    }
+                }
+            }
+            if (spamCount > 0 && query.isBlank()) {
+                item(key = "spam_folder") {
+                    Row(
+                        Modifier
+                            .animateItem()
+                            .padding(bottom = 8.dp)
+                            .fillMaxWidth()
+                            .groupedCard(0, 1)
+                            .clickable(onClick = onOpenSpam)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        hu.zsmessage.ui.SpamAvatar(40.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Spam és tiltott", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("$spamCount kiszűrt beszélgetés · nincs értesítés", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(spamCount.toString(), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = hu.zsmessage.ui.SpamRed)
                     }
                 }
             }

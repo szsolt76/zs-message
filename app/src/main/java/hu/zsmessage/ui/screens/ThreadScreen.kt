@@ -1,6 +1,7 @@
 package hu.zsmessage.ui.screens
 
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.SolidColor
 import hu.zsmessage.data.BubbleShape
@@ -170,6 +171,10 @@ fun ThreadScreen(
     onDelete: (List<Message>) -> Unit,
     onRetry: (Message) -> Unit,
     onCustomize: (() -> Unit)? = null,
+    /** Spam / tiltás menü (csak ismeretlen feladónál). */
+    onSpam: (() -> Unit)? = null,
+    /** Ha a beszélgetés a Spam mappában van: figyelmeztető sáv a fejléc alatt. */
+    spamReasons: List<String> = emptyList(),
 ) {
     val clipboard = LocalClipboardManager.current
     var draft by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -245,6 +250,12 @@ fun ThreadScreen(
                         Text(address, fontSize = 13.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                if (onSpam != null) {
+                    IconButton(onClick = onSpam) {
+                        Icon(Icons.Outlined.Shield, "Spam és tiltás",
+                            tint = if (spamReasons.isNotEmpty()) hu.zsmessage.ui.SpamRed else MaterialTheme.colorScheme.onBackground)
+                    }
+                }
                 // a beszélgetés saját megjelenése (névjegyenként)
                 if (onCustomize != null) {
                     IconButton(onClick = onCustomize) {
@@ -256,6 +267,24 @@ fun ThreadScreen(
                         Icon(Icons.Outlined.Call, "Hívás", tint = MaterialTheme.colorScheme.onBackground)
                     }
                 }
+            }
+        }
+        if (spamReasons.isNotEmpty()) {
+            Row(
+                Modifier
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(hu.zsmessage.ui.SpamRed.copy(alpha = 0.1f))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.Shield, null, tint = hu.zsmessage.ui.SpamRed, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "Gyanús üzenet: " + spamReasons.joinToString(", ").lowercase() + ". Ne nyiss meg benne linket, ne adj meg adatot.",
+                    fontSize = 13.sp, color = hu.zsmessage.ui.SpamRed,
+                )
             }
         }
 

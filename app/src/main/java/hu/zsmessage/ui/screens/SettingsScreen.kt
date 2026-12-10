@@ -1,5 +1,9 @@
 package hu.zsmessage.ui.screens
 
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.ChatBubble
 import hu.zsmessage.ui.LocalDepth
@@ -87,6 +91,7 @@ private enum class Page(val title: String) {
     APPEARANCE("Megjelenés"),
     MESSAGES("Üzenetek"),
     NOTIFICATIONS("Értesítések"),
+    SPAM("Spam és tiltás"),
     SHORTCUTS("Gyorsfunkciók az ikonon"),
     THEMES("Témák"),
     BUBBLES("Üzenetbuborékok"),
@@ -159,6 +164,11 @@ fun SettingsScreen(
                             NavRow(Icons.Filled.Notifications, Red, "Értesítések",
                                 if (settings.notificationPreview) "Előnézet megjelenítve" else "Előnézet elrejtve") {
                                 pageName = Page.NOTIFICATIONS.name
+                            }
+                            Divider()
+                            NavRow(Icons.Filled.Shield, Color(0xFFE24040), "Spam és tiltás",
+                                if (settings.spamFilter) "Gyanús üzenetek a Spam mappába" else "Kikapcsolva") {
+                                pageName = Page.SPAM.name
                             }
                             Divider()
                             NavRow(Icons.Filled.Wallpaper, Color(0xFFE86F00), "Témák",
@@ -268,6 +278,38 @@ fun SettingsScreen(
                             SwitchRow("Elhúzás híváshoz és törléshez", "Jobbra húzva hív, balra húzva töröl",
                                 settings.swipeActions) { v -> onChange { it.copy(swipeActions = v) } }
                         }
+                    }
+                }
+
+                Page.SPAM -> {
+                    item {
+                        Group {
+                            SwitchRow("Spamszűrés", "A gyanús üzenetek értesítés nélkül a Spam mappába kerülnek",
+                                settings.spamFilter) { v -> onChange { it.copy(spamFilter = v) } }
+                        }
+                    }
+                    if (settings.spamFilter) {
+                        section("Szabályok")
+                        item {
+                            Group {
+                                SwitchRow("Linkes üzenetek ismeretlentől",
+                                    "Telefonszámról érkező, vagy gyanús kulcsszót tartalmazó linkes üzenet",
+                                    settings.spamLinks) { v -> onChange { it.copy(spamLinks = v) } }
+                                Divider()
+                                SwitchRow("Külföldi számok", "A +36-tól eltérő előhívójú feladók",
+                                    settings.spamForeign) { v -> onChange { it.copy(spamForeign = v) } }
+                            }
+                        }
+                    }
+                    section("Listák")
+                    item { SpamListsGroup(settings, onChange) }
+                    item {
+                        Text(
+                            "A névjegyeidben szereplők üzeneteit a szabályok sosem szűrik. A tiltott feladóktól se SMS, se hívás nem érkezik; " +
+                                "a tiltólista közös a FlowPhone-nal és a telefon rendszerbeállításaival.",
+                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp),
+                        )
                     }
                 }
 
@@ -437,6 +479,58 @@ private fun AppHeader(versionName: String, isDefault: Boolean, onClick: () -> Un
 }
 
 /** Színes, lekerekített négyzetes ikon + cím + aktuális érték + nyíl. */
+/** Tiltott feladók (rendszer tiltólista), tiltott előtagok, gyanús kulcsszavak. */
+@Composable
+private fun SpamListsGroup(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var refresh by remember { mutableStateOf(0) }
+    val blocked = remember(refresh) { hu.zsmessage.data.SpamCore.blockedList(context).map { it.number } }
+    var open by remember { mutableStateOf<String?>(null) }
+    Group {
+        NavRow(Icons.Filled.Block, Color(0xFFE24040), "Tiltott feladók",
+            if (blocked.isEmpty()) "Nincs tiltott feladó" else "${blocked.size} feladó") { open = "numbers" }
+        Divider()
+        NavRow(Icons.Filled.Dialpad, Color(0xFFFF7A45), "Tiltott előtagok",
+            if (settings.spamPrefixes.isEmpty()) "Nincs megadva" else settings.spamPrefixes.joinToString(", ")) { open = "prefixes" }
+        Divider()
+        NavRow(Icons.Filled.Key, Color(0xFF8E8E93), "Gyanús kulcsszavak",
+            "${settings.spamKeywords.size} kulcsszó") { open = "keywords" }
+    }
+    when (open) {
+        "numbers" -> hu.zsmessage.ui.EditableListDialog(
+            title = "Tiltott feladók",
+            subtitle = if (hu.zsmessage.data.SpamCore.canBlock(context)) "Ezekről a számokról se SMS, se hívás nem érkezik"
+                else "A tiltáshoz a FlowMessage legyen az alapértelmezett üzenetküldő",
+            items = blocked,
+            hint = "Telefonszám",
+            numeric = true,
+            onAdd = { n -> hu.zsmessage.data.SpamCore.block(context, n); refresh++ },
+            onRemove = { n -> hu.zsmessage.data.SpamCore.unblock(context, n); refresh++ },
+            onDismiss = { open = null },
+        )
+        "prefixes" -> hu.zsmessage.ui.EditableListDialog(
+            title = "Tiltott előtagok",
+            subtitle = "Az így kezdődő számokról érkező üzenet spamnek számít (pl. 06 90, +44 70)",
+            items = settings.spamPrefixes,
+            hint = "Előtag",
+            numeric = true,
+            onAdd = { p -> onChange { st -> if (p in st.spamPrefixes) st else st.copy(spamPrefixes = st.spamPrefixes + p) } },
+            onRemove = { p -> onChange { st -> st.copy(spamPrefixes = st.spamPrefixes - p) } },
+            onDismiss = { open = null },
+        )
+        "keywords" -> hu.zsmessage.ui.EditableListDialog(
+            title = "Gyanús kulcsszavak",
+            subtitle = "Ismeretlen feladó linkes üzenetében ezek valamelyike spamre utal (az ékezet nem számít)",
+            items = settings.spamKeywords,
+            hint = "Kulcsszó",
+            numeric = false,
+            onAdd = { k -> onChange { st -> if (k.lowercase() in st.spamKeywords) st else st.copy(spamKeywords = st.spamKeywords + k.lowercase()) } },
+            onRemove = { k -> onChange { st -> st.copy(spamKeywords = st.spamKeywords - k) } },
+            onDismiss = { open = null },
+        )
+    }
+}
+
 @Composable
 private fun NavRow(icon: ImageVector, color: Color, title: String, value: String?, onClick: () -> Unit) {
     Row(
