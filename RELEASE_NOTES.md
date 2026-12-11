@@ -1,3 +1,7 @@
+# FlowMessage 4.0-beta3
+
+- Közös téma-motor frissítése (a többi apppal összhangban).
+
 # FlowMessage 4.0-beta2
 
 - **Témák javítása**: a téma felülírja a 3D megjelenést; a beszélgetéslista sorai áttetszők, a téma háttere átlátszik.
