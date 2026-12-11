@@ -1,5 +1,6 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.themedBackground
 import hu.zsmessage.ui.searchField3d
 import hu.zsmessage.ui.searchContainer
 import hu.zsmessage.ui.raised
@@ -77,7 +78,7 @@ fun NewMessageScreen(
     }
     val typedNumber = normalizeNumber(query).takeIf { it.count { ch -> ch.isDigit() } >= 3 && query.none { it.isLetter() } }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+    Column(Modifier.fillMaxSize().themedBackground().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Vissza", tint = MaterialTheme.colorScheme.onBackground)

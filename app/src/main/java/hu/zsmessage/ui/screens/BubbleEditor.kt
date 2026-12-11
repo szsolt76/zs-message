@@ -1,5 +1,6 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.themedBackground
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -88,7 +89,7 @@ fun BubblePreview(style: BubbleStyle, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(230.dp)
             .clip(RoundedCornerShape(26.dp))
-            .background(MaterialTheme.colorScheme.background)
+            .themedBackground()
             .border(0.7.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(26.dp)),
     ) {
         if (style.bg.kind != BgKind.DEFAULT) ScreenBackground(style.bg, null, SolidColor(MaterialTheme.colorScheme.background))
@@ -143,7 +144,7 @@ fun MessageThemesContent(style: BubbleStyle, onChange: (BubbleStyle) -> Unit) {
                                 .fillMaxWidth()
                                 .height(130.dp)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.background)
+                                .themedBackground()
                                 .then(if (sel) Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier),
                         ) {
                             if (t.style.bg.kind != BgKind.DEFAULT) BackgroundThumb(t.style.bg, null, Modifier.fillMaxSize())

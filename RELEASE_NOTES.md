@@ -1,3 +1,9 @@
+# FlowMessage 4.0-beta1
+
+- **Közös témák** (Beállítások → Témák): Penge (Motorola RAZR stílus), Titán, Karbon neon, Varrott bőr, Króm, Fémrács, Smaragd, Kék vonal, Éjszakai hegyek, Pasztell, Koi Garden, Amalfi Limone és Pixel (Material You). A téma egyszerre vált a FlowPhone-ban, a FlowContacts-ban és a FlowMessage-ben; az „Egyedi” a saját beállításokat használja.
+- A téma adja a hátteret (szénszál, bőr, fémrács, éjszakai hegyek, koi tó, citromok…), a színeket, a kártyákat és az alsó sáv stílusát.
+- **Beszélgetések**: a téma buborékformája és -színei, a beszélgetés mögött a téma háttere (a névjegyenkénti egyedi megjelenés elsőbbséget élvez).
+
 # FlowMessage 4.0-alpha5
 
 - **Telefonszámok az üzenetekben**: a szövegben lévő telefonszámok aláhúzva jelennek meg; koppintásra menü: Szám másolása, Hívás, Üzenet erre a számra, Megosztás, Mentés névjegyként.

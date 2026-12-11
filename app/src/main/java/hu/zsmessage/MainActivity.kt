@@ -1,5 +1,7 @@
 package hu.zsmessage
 
+import hu.zsmessage.data.bubbleStyle
+import hu.zsmessage.ui.themedBackground
 import hu.zsmessage.ui.surfaceCard
 import android.Manifest
 import android.app.role.RoleManager
@@ -116,22 +118,25 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
         setContent {
             val settings by SettingsStore.state.collectAsStateWithLifecycle()
-            val dark = when (settings.themeMode) {
+            val sysDark = when (settings.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
+            // közös téma: a téma dönti el a sötét/világos módot (Pixel: a rendszer szerint)
+            val flowTheme = hu.zsmessage.ui.FlowTheme.of(settings.flowTheme)
+            val dark = flowTheme.spec?.let { sp -> if (sp.dynamic) sysDark else sp.dark } ?: sysDark
             LaunchedEffect(settings.highRefreshRate) { applyRefreshRate(settings.highRefreshRate) }
             LaunchedEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
                 else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
-            ZsPhoneTheme(dark = dark, accent = settings.accent) {
+            ZsPhoneTheme(dark = dark, accent = settings.accent, flow = flowTheme) {
                 CompositionLocalProvider(
                     LocalAvatarDefault provides AvatarDefault(settings.avatarStyle, settings.customAvatarPath),
                     hu.zsmessage.ui.LocalDepth provides settings.depth,
-                    hu.zsmessage.ui.LocalBubbleStyle provides settings.bubbleStyle,
+                    hu.zsmessage.ui.LocalBubbleStyle provides (flowTheme.spec?.bubbleStyle() ?: settings.bubbleStyle),
                     hu.zsmessage.ui.LocalGlassBlur provides settings.glassBlur / 100f,
                 ) {
                     MessagesApp(openRequest, resumeTick, onRequestConsumed = { openRequest = null })
@@ -272,7 +277,7 @@ private fun MessagesApp(openRequest: Route?, resumeTick: Int, onRequestConsumed:
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().themedBackground()) {
         // ---- beszélgetéslista (mindig komponálva, így a görgetés megmarad) ----
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             if (!isDefault) DefaultBanner(requestRole)
@@ -423,7 +428,7 @@ private fun ThreadRoute(
     val spamReasons = threadId?.let { spamThreads[it] }.orEmpty()
     var spamMenu by remember { mutableStateOf(false) }
 
-    CompositionLocalProvider(hu.zsmessage.ui.LocalBubbleStyle provides (ownStyle ?: settings.bubbleStyle)) {
+    CompositionLocalProvider(hu.zsmessage.ui.LocalBubbleStyle provides (ownStyle ?: hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).spec?.bubbleStyle() ?: settings.bubbleStyle)) {
     ThreadScreen(
         onSpam = if (address.isBlank() || contact != null || address.contains(',')) null else ({ spamMenu = true }),
         spamReasons = spamReasons,
@@ -515,7 +520,7 @@ private fun OverlayPage(content: @Composable () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .themedBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
     ) { content() }

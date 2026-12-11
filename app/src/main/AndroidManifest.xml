@@ -14,6 +14,11 @@
 
     <uses-feature android:name="android.hardware.telephony" android:required="true" />
 
+    <queries>
+        <package android:name="hu.zsphone.dialer" />
+        <package android:name="hu.flowcontacts" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -212,5 +217,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- Közös téma: a többi Flow app témaváltása -->
+        <receiver
+            android:name=".ThemeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="hu.flow.action.THEME_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

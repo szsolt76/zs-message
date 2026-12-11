@@ -234,7 +234,13 @@ object BuiltinBackgrounds {
 @Composable
 fun ScreenBackground(spec: BgSpec, photo: String?, fallback: Brush, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Box(modifier.fillMaxSize().background(fallback)) {
+    // közös téma: az „Alapértelmezett” háttér helyett a téma rajzolata (szénszál, éjszakai hegyek, koi tó…)
+    val themeSpec = LocalThemeSpec.current?.takeIf { !it.dynamic }
+    Box(
+        modifier.fillMaxSize().then(
+            if (spec.kind == BgKind.DEFAULT && themeSpec != null) Modifier.themeArt(themeSpec) else Modifier.background(fallback)
+        )
+    ) {
         when (spec.kind) {
             BgKind.DEFAULT -> Unit
             BgKind.GRADIENT -> Box(

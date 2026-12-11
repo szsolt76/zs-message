@@ -1,5 +1,7 @@
 package hu.zsmessage.ui.screens
 
+import androidx.compose.material.icons.filled.Style
+import hu.zsmessage.ui.themedBackground
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.Block
@@ -88,6 +90,7 @@ import hu.zsmessage.data.ShortcutAction
 
 private enum class Page(val title: String) {
     MAIN("Beállítások"),
+    FLOW_THEMES("Témák"),
     APPEARANCE("Megjelenés"),
     MESSAGES("Üzenetek"),
     NOTIFICATIONS("Értesítések"),
@@ -139,6 +142,15 @@ fun SettingsScreen(
             when (p) {
                 Page.MAIN -> {
                     item { AppHeader(versionName, isDefaultApp) { pageName = Page.ABOUT.name } }
+                    // közös téma (mindhárom appra)
+                    item {
+                        Group {
+                            NavRow(Icons.Filled.Style, Color(0xFF7E57C2), "Témák",
+                                hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).let { t -> if (t == hu.zsmessage.ui.FlowTheme.CUSTOM) "Egyedi – a saját beállításaid" else "${t.label} · mindhárom appra" }) {
+                                pageName = Page.FLOW_THEMES.name
+                            }
+                        }
+                    }
                     if (!isDefaultApp) {
                         item {
                             Group {
@@ -192,6 +204,27 @@ fun SettingsScreen(
                             NavRow(Icons.Filled.Info, Gray, "Névjegy", "FlowMessage $versionName") { pageName = Page.ABOUT.name }
                         }
                     }
+                }
+
+                Page.FLOW_THEMES -> {
+                    item {
+                        Text(
+                            "A téma egyszerre változtatja meg a FlowPhone, a FlowContacts és a FlowMessage megjelenését: hátteret, színeket, " +
+                                "a tárcsázó és a hívásképernyő gombjait, az alsó sávot és az üzenetbuborékokat. Az „Egyedi” a saját beállításaidat használja.",
+                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
+                        )
+                    }
+                    hu.zsmessage.ui.FlowTheme.entries.chunked(2).forEach { row ->
+                        item {
+                            val ctx = androidx.compose.ui.platform.LocalContext.current
+                            hu.zsmessage.ui.ThemeGridRow(row, hu.zsmessage.ui.FlowTheme.of(settings.flowTheme)) { t ->
+                                onChange { it.copy(flowTheme = t.name) }
+                                hu.zsmessage.ui.ThemeSync.broadcast(ctx, t)
+                            }
+                        }
+                    }
+                    item { Spacer(Modifier.height(24.dp)) }
                 }
 
                 Page.APPEARANCE -> {
@@ -361,7 +394,7 @@ private fun PageScaffold(title: String, onBack: () -> Unit, content: LazyListSco
     LazyColumn(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .themedBackground(),
         contentPadding = PaddingValues(bottom = 32.dp + LocalNavOverlay.current),
     ) {
         item {

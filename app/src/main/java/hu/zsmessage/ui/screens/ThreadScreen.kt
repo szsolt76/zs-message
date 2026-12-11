@@ -1,5 +1,6 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.themedBackground
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.foundation.border
@@ -341,7 +342,7 @@ fun ThreadScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .onSizeChanged { bottomBarPx = it.height }
-                .then(if (glass || chatBg) Modifier else Modifier.background(MaterialTheme.colorScheme.background)),
+                .then(if (glass || chatBg) Modifier else Modifier.themedBackground()),
         ) {
         // ---- csatolt képek előnézete ----
         if (attachments.isNotEmpty()) {

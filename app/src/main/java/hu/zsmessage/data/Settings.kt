@@ -37,6 +37,8 @@ enum class ComposeButtonStyle(val label: String) {
 enum class BubbleSize(val sp: Int, val label: String) { SMALL(14, "Kicsi"), MEDIUM(16, "Közepes"), LARGE(19, "Nagy") }
 
 data class AppSettings(
+    /** Közös téma a három appban („CUSTOM” = egyedi beállítások). */
+    val flowTheme: String = "CUSTOM",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val accent: AccentColor = AccentColor.BLUE,
     val avatarStyle: AvatarStyle = AvatarStyle.INITIAL,
@@ -90,6 +92,7 @@ object SettingsStore {
             avatarStyle = p.enum("avatar_style", AvatarStyle.INITIAL),
             customAvatarPath = p.getString("avatar_path", null),
             swipeActions = p.getBoolean("swipe", true),
+            flowTheme = p.getString("flow_theme", "CUSTOM") ?: "CUSTOM",
             notificationPreview = p.getBoolean("notif_preview", true),
             enterToSend = p.getBoolean("enter_send", false),
             bubbleSize = p.enum("bubble", BubbleSize.MEDIUM),
@@ -118,6 +121,7 @@ object SettingsStore {
             ?.putString("avatar_style", s.avatarStyle.name)
             ?.putString("avatar_path", s.customAvatarPath)
             ?.putBoolean("swipe", s.swipeActions)
+            ?.putString("flow_theme", s.flowTheme)
             ?.putBoolean("notif_preview", s.notificationPreview)
             ?.putBoolean("enter_send", s.enterToSend)
             ?.putString("bubble", s.bubbleSize.name)

@@ -1,5 +1,6 @@
 package hu.zsmessage.ui.screens
 
+import hu.zsmessage.ui.themedBackground
 import hu.zsmessage.ui.searchField3d
 import hu.zsmessage.ui.searchContainer
 import hu.zsmessage.ui.convexIfDepth
@@ -139,7 +140,7 @@ fun ConversationListScreen(
     }
 
     val hazeState = remember { HazeState() }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().themedBackground()) {
         LazyColumn(
             Modifier.fillMaxSize().hazeSource(hazeState),
             contentPadding = PaddingValues(bottom = 110.dp),
