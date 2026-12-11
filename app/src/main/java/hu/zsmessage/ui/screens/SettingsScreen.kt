@@ -124,12 +124,12 @@ fun SettingsScreen(
     var pageName by rememberSaveable { mutableStateOf(initialPage) }
     val page = Page.valueOf(pageName)
     val shortcuts by QuickShortcuts.state.collectAsState()
-    BackHandler(enabled = page != Page.MAIN) { pageName = Page.MAIN.name }
+    BackHandler(enabled = page != Page.MAIN) { pageName = (if (page == Page.FLOW_THEMES) Page.APPEARANCE else Page.MAIN).name }
 
     AnimatedContent(
         targetState = page,
         transitionSpec = {
-            val dir = if (targetState != Page.MAIN) 1 else -1
+            val dir = if (targetState != Page.MAIN && !(initialState == Page.FLOW_THEMES && targetState == Page.APPEARANCE)) 1 else -1
             (slideInHorizontally(tween(260)) { it * dir / 4 } + fadeIn(tween(260))) togetherWith
                 (slideOutHorizontally(tween(260)) { -it * dir / 4 } + fadeOut(tween(160)))
         },
@@ -137,7 +137,7 @@ fun SettingsScreen(
     ) { p ->
         PageScaffold(
             title = p.title,
-            onBack = { if (p == Page.MAIN) onBack() else pageName = Page.MAIN.name },
+            onBack = { if (p == Page.MAIN) onBack() else pageName = (if (p == Page.FLOW_THEMES) Page.APPEARANCE else Page.MAIN).name },
         ) {
             when (p) {
                 Page.MAIN -> {
@@ -154,7 +154,7 @@ fun SettingsScreen(
                     item {
                         Group {
                             NavRow(Icons.Filled.Palette, Purple, "Megjelenés",
-                                "${THEME_LABELS[settings.themeMode.ordinal]} téma · ${settings.accent.label}") {
+                                (hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).let { t -> if (t == hu.zsmessage.ui.FlowTheme.CUSTOM) "" else "${t.label} · " }) + "${THEME_LABELS[settings.themeMode.ordinal]} téma · ${settings.accent.label}") {
                                 pageName = Page.APPEARANCE.name
                             }
                             Divider()
@@ -172,11 +172,6 @@ fun SettingsScreen(
                             NavRow(Icons.Filled.Shield, Color(0xFFE24040), "Spam és tiltás",
                                 if (settings.spamFilter) "Gyanús üzenetek a Spam mappába" else "Kikapcsolva") {
                                 pageName = Page.SPAM.name
-                            }
-                            Divider()
-                            NavRow(Icons.Filled.Wallpaper, Color(0xFFE86F00), "Témák",
-                                hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).let { t -> if (t == hu.zsmessage.ui.FlowTheme.CUSTOM) "Egyedi – a saját beállításaid" else "${t.label} · mindhárom appra" }) {
-                                pageName = Page.FLOW_THEMES.name
                             }
                             Divider()
                             NavRow(Icons.Filled.ChatBubble, Color(0xFF7C5CFF), "Üzenetbuborékok",
@@ -226,7 +221,15 @@ fun SettingsScreen(
                 }
 
                 Page.APPEARANCE -> {
-                    section("Téma")
+                    item {
+                        Group {
+                            NavRow(Icons.Filled.Wallpaper, Color(0xFFE86F00), "Témák",
+                                hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).let { t -> if (t == hu.zsmessage.ui.FlowTheme.CUSTOM) "Egyedi – a saját beállításaid" else "${t.label} · mindhárom appra" }) {
+                                pageName = Page.FLOW_THEMES.name
+                            }
+                        }
+                    }
+                    section("Világos vagy sötét")
                     item {
                         Group(padding = PaddingValues(14.dp)) {
                             ThemePicker(settings.themeMode) { m -> onChange { it.copy(themeMode = m) } }

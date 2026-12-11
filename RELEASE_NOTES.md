@@ -1,3 +1,7 @@
+# FlowMessage 4.0-beta4
+
+- **A Témák a Megjelenés alá került** (a Megjelenés oldal tetején).
+
 # FlowMessage 4.0-beta3
 
 - Közös téma-motor frissítése (a többi apppal összhangban).
