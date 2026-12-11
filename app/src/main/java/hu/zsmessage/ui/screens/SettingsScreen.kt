@@ -96,7 +96,7 @@ private enum class Page(val title: String) {
     NOTIFICATIONS("Értesítések"),
     SPAM("Spam és tiltás"),
     SHORTCUTS("Gyorsfunkciók az ikonon"),
-    THEMES("Témák"),
+    THEMES("Buborékok és beszélgetés"),
     BUBBLES("Üzenetbuborékok"),
     ABOUT("Névjegy"),
 }
@@ -142,15 +142,6 @@ fun SettingsScreen(
             when (p) {
                 Page.MAIN -> {
                     item { AppHeader(versionName, isDefaultApp) { pageName = Page.ABOUT.name } }
-                    // közös téma (mindhárom appra)
-                    item {
-                        Group {
-                            NavRow(Icons.Filled.Style, Color(0xFF7E57C2), "Témák",
-                                hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).let { t -> if (t == hu.zsmessage.ui.FlowTheme.CUSTOM) "Egyedi – a saját beállításaid" else "${t.label} · mindhárom appra" }) {
-                                pageName = Page.FLOW_THEMES.name
-                            }
-                        }
-                    }
                     if (!isDefaultApp) {
                         item {
                             Group {
@@ -184,8 +175,8 @@ fun SettingsScreen(
                             }
                             Divider()
                             NavRow(Icons.Filled.Wallpaper, Color(0xFFE86F00), "Témák",
-                                hu.zsmessage.data.MessageThemes.all.firstOrNull { it.id == settings.bubbleStyle.themeId }?.name ?: "Egyéni") {
-                                pageName = Page.THEMES.name
+                                hu.zsmessage.ui.FlowTheme.of(settings.flowTheme).let { t -> if (t == hu.zsmessage.ui.FlowTheme.CUSTOM) "Egyedi – a saját beállításaid" else "${t.label} · mindhárom appra" }) {
+                                pageName = Page.FLOW_THEMES.name
                             }
                             Divider()
                             NavRow(Icons.Filled.ChatBubble, Color(0xFF7C5CFF), "Üzenetbuborékok",
@@ -221,6 +212,13 @@ fun SettingsScreen(
                             hu.zsmessage.ui.ThemeGridRow(row, hu.zsmessage.ui.FlowTheme.of(settings.flowTheme)) { t ->
                                 onChange { it.copy(flowTheme = t.name) }
                                 hu.zsmessage.ui.ThemeSync.broadcast(ctx, t)
+                            }
+                        }
+                    }
+                    item {
+                        Group {
+                            NavRow(Icons.Filled.Wallpaper, Color(0xFFE86F00), "Buborékok és beszélgetés", "Saját buborék- és háttértémák az „Egyedi” módhoz") {
+                                pageName = Page.THEMES.name
                             }
                         }
                     }

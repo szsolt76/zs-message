@@ -1,3 +1,8 @@
+# FlowMessage 4.0-beta2
+
+- **Témák javítása**: a téma felülírja a 3D megjelenést; a beszélgetéslista sorai áttetszők, a téma háttere átlátszik.
+- **Egy „Témák” menü**: a közös témák a régi Témák menübe költöztek; a saját buborék- és háttértémák az oldal alján érhetők el.
+
 # FlowMessage 4.0-beta1
 
 - **Közös témák** (Beállítások → Témák): Penge (Motorola RAZR stílus), Titán, Karbon neon, Varrott bőr, Króm, Fémrács, Smaragd, Kék vonal, Éjszakai hegyek, Pasztell, Koi Garden, Amalfi Limone és Pixel (Material You). A téma egyszerre vált a FlowPhone-ban, a FlowContacts-ban és a FlowMessage-ben; az „Egyedi” a saját beállításokat használja.

@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
             ZsPhoneTheme(dark = dark, accent = settings.accent, flow = flowTheme) {
                 CompositionLocalProvider(
                     LocalAvatarDefault provides AvatarDefault(settings.avatarStyle, settings.customAvatarPath),
-                    hu.zsmessage.ui.LocalDepth provides settings.depth,
+                    hu.zsmessage.ui.LocalDepth provides (settings.depth && flowTheme == hu.zsmessage.ui.FlowTheme.CUSTOM),
                     hu.zsmessage.ui.LocalBubbleStyle provides (flowTheme.spec?.bubbleStyle() ?: settings.bubbleStyle),
                     hu.zsmessage.ui.LocalGlassBlur provides settings.glassBlur / 100f,
                 ) {
